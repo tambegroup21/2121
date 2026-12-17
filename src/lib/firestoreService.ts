@@ -55,6 +55,22 @@ const ALLOWED_UPDATE_FIELDS: Record<OrgSubcollection, readonly string[]> = {
   tickets: ['subject', 'category', 'priority', 'status'],
 };
 
+const ALLOWED_ORG_UPDATE_FIELDS = new Set([
+  'name',
+  'industryId',
+  'country',
+  'currency',
+  'timezone',
+  'businessSize',
+  'planId',
+  'billingCycle',
+  'subscriptionStatus',
+  'trialStartedAt',
+  'trialEndsAt',
+  'trialConsentAccepted',
+  'activeModules',
+]);
+
 function assertSafeId(id: string, label: string): void {
   if (!isSafeDocumentId(id)) {
     throw new Error(`Invalid ${label} identifier.`);
@@ -69,6 +85,24 @@ function sanitizeAllowedUpdates(
   const sanitized: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(updates)) {
     if (allowed.has(key) && value !== undefined) {
+      sanitized[key] = value;
+    }
+  }
+  return sanitized;
+}
+
+function sanitizeOrganizationUpdates(updates: Record<string, unknown>): Record<string, unknown> {
+  const sanitized: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(updates)) {
+    if (!ALLOWED_ORG_UPDATE_FIELDS.has(key) || value === undefined) continue;
+    if (key === 'subscriptionStatus' && value !== 'free' && value !== 'trialing' && value !== 'canceled') {
+      throw new Error('Paid subscription activation requires verified payment confirmation.');
+    }
+    if (key === 'activeModules' && Array.isArray(value)) {
+      sanitized[key] = value.slice(0, 40);
+    } else if (typeof value === 'string') {
+      sanitized[key] = value.trim().slice(0, 120);
+    } else {
       sanitized[key] = value;
     }
   }
@@ -272,11 +306,15 @@ export async function updateOrganizationSettings(
   assertSafeId(orgId, 'organization');
   assertSafeId(actor.uid, 'actor');
   enforceRateLimit(`firestore:write:${orgId}`, 30, 10_000);
+  const safeUpdates = sanitizeOrganizationUpdates(updates as Record<string, unknown>);
+  if (Object.keys(safeUpdates).length === 0) {
+    throw new Error('No permitted organization settings provided.');
+  }
   const path = `organizations/${orgId}`;
   try {
     const batch = writeBatch(db);
     batch.update(doc(db, 'organizations', orgId), {
-      ...updates,
+      ...safeUpdates,
       updatedAt: serverTimestamp(),
     });
     const logId = generateSecureId('log');

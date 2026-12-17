@@ -2,75 +2,94 @@
 
 # Security Summary
 
-**Reviewed Files**: 22  
-**Issues Resolved**: 8
+**Reviewed Files**: 26  
+**Issues Resolved**: 12
 
 ### Issues Resolved
 | Area | File | Line | What Was Happening | Impact | Status | How It Was Fixed |
 |---|---|---|---|---|---|---|
+| Client Subscription Self-Activation | `firestore.rules` | 334 | Non-admin organization owners could pass `subscriptionStatus: 'active'` on `create` or `update` directly via SDK calls. | High | Fixed | Constrained non-admin `create` to `free`/`trialing` and non-admin `update` to `free`/`trialing`/`canceled` or keeping `existing().subscriptionStatus` unchanged, backed by client guard in `src/lib/firestoreService.ts`. |
+| Spreadsheet CSV Formula Injection | `src/utils/businessLogic.ts` | 155 | Customer CSV export quoted delimiters and newlines but passed raw strings starting with `=`, `+`, `-`, `@`, `\t`, or `\r`. | High | Fixed | Prefixed non-numeric values beginning with formula trigger characters or leading tabs/returns with `'` before CSV quoting, keeping numeric fields intact. |
 | Pending Member Access | `firestore.rules` | 57 | Membership check used `exists()` without checking `status == 'active'`, allowing invited users to read org records before activation. | High | Fixed | Updated `isOrgMember(orgId)` and `organizations/{orgId}` `allow get` to require `status == 'active'`, leaving invited users access only to their own membership doc. |
-| Public Config Scope | `firestore.rules` | 287 | `/platformConfig/{configId}` allowed `get` for any valid ID instead of only the public configuration doc. | Medium | Fixed | Restricted `allow get` strictly to `configId == 'public' || isAdmin()`. |
-| Paid Invoice Deletion | `firestore.rules` | 462 | Paid invoices were locked against `update`, but non-admin owners could still delete a finalized paid invoice. | Medium | Fixed | Restricted non-admin `delete` to `existing().status != 'paid'`. |
-| Owner Role Guard | `firestore.rules` | 362 | Adding or updating organization members did not explicitly forbid assigning `orgRole: 'owner'` to additional accounts. | Medium | Fixed | Added `incoming().orgRole != 'owner'` checks on non-admin member writes and protected the owner member doc against non-admin deletion. |
-| Weak ID Generation | `src/lib/firestoreService.ts` | 38 | Document IDs relied on `Math.random().toString(36)` instead of cryptographic randomness. | Low | Fixed | Switched to `generateSecureId()` backed by `crypto.randomUUID()` / `crypto.getRandomValues()`. |
-| Client Write Throttling & Field Allowlists | `src/lib/firestoreService.ts` | 226 | No client-side burst throttling or subcollection update key allowlists constrained outgoing Firestore writes or auth popups. | Medium | Fixed | Added sliding-window burst rate limiting (`src/utils/rateLimit.ts`), document ID path validation, and per-subcollection `ALLOWED_UPDATE_FIELDS` allowlisting. |
-| Browser HTTP Security Headers & CSP | `public/_headers` | 1 | Production Netlify headers lacked a Content Security Policy, `X-Frame-Options`, COOP popup configuration, and `X-Robots-Tag` protections on `/app` and `/auth`. | Medium | Fixed | Configured strict CSP, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `Cache-Control`, and `X-Robots-Tag: noindex, nofollow, noarchive` in both `public/_headers` and `netlify.toml`. |
-| Firebase App Check Integration | `src/lib/firebase.ts` | 14 | Client SDK had no App Check initialization hook for reCAPTCHA v3 abuse protection. | Low | Needs Follow-Up | Added automatic `initializeAppCheck` using `VITE_FIREBASE_APPCHECK_SITE_KEY` or `firebase-applet-config.json` `recaptchaSiteKey` once enabled in Firebase Console. |
+| Unverified Tenant Reads & Email Spoofing | `firestore.rules` | 45 | Organization read helpers checked `isSignedIn()`, and `/users` / `/auditLogs` did not compare document email against `request.auth.token.email`. | Medium | Fixed | Switched tenant read/write helpers to `isVerifiedUser()`, added `incoming().email == request.auth.token.email` on `/users` create, and enforced `incoming().actorEmail == request.auth.token.email` on audit log writes. |
+| Admin Allowlist & Org Update Allowlist | `firestore.rules`, `src/lib/firestoreService.ts` | 273, 77 | `/admins/{adminUid}` lacked field schema validation and `updateOrganizationSettings` spread raw partial objects without key allowlisting. | Medium | Fixed | Added `isValidAdminRecord` schema validation and `adminUid != request.auth.uid` delete protection; added `sanitizeOrganizationUpdates` allowlisting in `firestoreService.ts`. |
+| Public Config Scope | `firestore.rules` | 296 | `/platformConfig/{configId}` allowed `get` for any valid ID instead of only the public configuration doc. | Medium | Fixed | Restricted `allow get` strictly to `configId == 'public' || isAdmin()`. |
+| Paid Invoice Deletion | `firestore.rules` | 476 | Paid invoices were locked against `update`, but non-admin owners could still delete a finalized paid invoice. | Medium | Fixed | Restricted non-admin `delete` to `existing().status != 'paid'`. |
+| Owner Role Guard | `firestore.rules` | 380 | Adding or updating organization members did not explicitly forbid assigning `orgRole: 'owner'` to additional accounts. | Medium | Fixed | Added `incoming().orgRole != 'owner'` checks on non-admin member writes and protected the owner member doc against non-admin deletion. |
+| Module Input Validation & Uncaught Currency Save | `src/components/WorkspaceShell.tsx`, `src/components/AuthOnboarding.tsx` | 501, 2185 | Inventory, Appointment, Workflow, Ticket, and Member handlers lacked length/email validators, and currency `onChange` lacked `try/catch`. | Medium | Fixed | Added `validateInventoryInput`, `validateAppointmentInput`, `validateWorkflowInput`, `validateTicketInput`, and `validateMemberInput` and wrapped settings currency update in `try/catch`. |
+| Weak ID Generation & Write Throttling | `src/lib/firestoreService.ts`, `src/utils/rateLimit.ts` | 16 | Document IDs relied on `Math.random().toString(36)` and client writes had no burst throttling. | Low | Fixed | Switched to `generateSecureId()` backed by `crypto.randomUUID()` / `crypto.getRandomValues()` and added UI burst throttling + path ID checks. |
+| Browser HTTP Security Headers & CSP | `public/_headers`, `netlify.toml` | 1 | Missing strict CSP, `X-Frame-Options`, `Origin-Agent-Cluster`, `X-Permitted-Cross-Domain-Policies`, and `X-Robots-Tag` protections on `/app`, `/auth`, and `/admin`. | Medium | Fixed | Configured strict CSP, HSTS, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `Origin-Agent-Cluster: ?1`, `X-Permitted-Cross-Domain-Policies: none`, `Cache-Control`, and `X-Robots-Tag: noindex, nofollow, noarchive`. |
+| Firebase App Check Hook | `src/lib/firebase.ts` | 16 | Client SDK had no App Check initialization hook for reCAPTCHA v3 abuse protection. | Low | Needs Follow-Up | Added `initializeAppCheck` using `VITE_FIREBASE_APPCHECK_SITE_KEY` or `firebase-applet-config.json` `recaptchaSiteKey` (requires enabling and enforcing App Check in Firebase Console). |
 
 ### Safeguards Verified
 | Area | File | How It's Protected |
 |---|---|---|
-| Tenant Data Isolation | `firestore.rules` | All business subcollections live under `/organizations/{orgId}` and require verified identity (`email_verified == true` for writes) plus active organization membership or ownership. |
+| Tenant Data Isolation | `firestore.rules` | All business subcollections live under `/organizations/{orgId}` and require verified identity (`email_verified == true`) plus active organization membership or ownership. |
 | Error Sanitization | `src/lib/firebase.ts`, `src/components/ErrorBoundary.tsx` | User-facing error banners pass through `getReadableFirestoreError` so internal metadata, UIDs, and stack traces never display to end users. |
-| Immutable Audit Trail | `firestore.rules` | `/organizations/{orgId}/auditLogs/{logId}` blocks all client `update` and `delete` calls (`allow update, delete: if false;`). |
-| Input Validation & Safe Rendering | `src/utils/businessLogic.ts`, `src/components/*.tsx` | Strict length/format checks validate form submissions; JSX renders text via React escaping without raw HTML injection or `eval`. |
+| Immutable Audit Trail | `firestore.rules` | `/organizations/{orgId}/auditLogs/{logId}` blocks all client `update` and `delete` calls (`allow update, delete: if false;`) and binds `actorUid` + `actorEmail` to the verified token. |
+| Input Validation & Safe Rendering | `src/utils/businessLogic.ts`, `src/components/*.tsx` | Strict length/format checks validate form submissions and CSV exports; JSX renders text via React escaping without raw HTML injection or `eval`. |
 
 ## PoC Verification
 
-### Pending Invited Member Reading Organization Subcollections
+### 1. Client Self-Activation of Paid Subscription Status
+#### Summary
+| Field | Value |
+|---|---|
+| Issue Type | Unauthorized Entitlement Escalation |
+| Impact | High |
+| Affected File | `firestore.rules:334`, `src/lib/firestoreService.ts:77` |
+| Test Scenario | Authenticated non-admin owner sends `updateDoc(/organizations/org_a, { planId: 'enterprise', subscriptionStatus: 'active' })` bypassing billing checkout. |
 
+#### How It Was Fixed
+Added a rule condition blocking non-admin organization writes where `subscriptionStatus` attempts to become `'active'` or `'past_due'`, limiting non-admin writes to `'free'`, `'trialing'`, `'canceled'`, or keeping the existing status untouched. Also enforced an explicit key allowlist and status check inside `sanitizeOrganizationUpdates`.
+
+#### Step-by-Step Trace
+| Step | What Happens in the Code | Outcome |
+|---|---|---|
+| 1 | Owner calls `updateOrganizationSettings` or sends direct SDK `update` with `subscriptionStatus: 'active'` | Client guard rejects non-free/trialing/canceled status; if bypassed, enters `match /organizations/{orgId}` `allow update` |
+| 2 | Firestore evaluates `isAdmin()` (false) then checks `incoming().subscriptionStatus in ['free', 'trialing', 'canceled'] \|\| incoming().subscriptionStatus == existing().subscriptionStatus` | Expression evaluates to `false` because existing status was `'free'` |
+| 3 | Request fails rule check | **Handled Safely — `PERMISSION_DENIED`** |
+
+#### Conclusion
+**Fix Verified** — Clients cannot self-activate paid subscriptions directly in Firestore without admin/backend settlement.
+
+---
+
+### 2. Spreadsheet Formula Injection in CRM CSV Export
+#### Summary
+| Field | Value |
+|---|---|
+| Issue Type | CSV Formula Execution |
+| Impact | High |
+| Affected File | `src/utils/businessLogic.ts:155` |
+| Test Scenario | CRM customer record saved with `name: '=HYPERLINK("https://attacker.test","Open")'` is exported via **Export Customers CSV**. |
+
+#### How It Was Fixed
+Updated `buildCsvExport` to inspect every non-number exported value and prefix a leading single quote (`'`) whenever the value begins with tab, carriage return, or optional whitespace followed by `=`, `+`, `-`, or `@`, before performing RFC-4180 quote escaping.
+
+#### Step-by-Step Trace
+| Step | What Happens in the Code | Outcome |
+|---|---|---|
+| 1 | `handleDownloadCustomersCsv` calls `buildCsvExport` with customer rows | `escape()` inspects `=HYPERLINK(...)` |
+| 2 | `/^[\t\r]/.test(raw) \|\| /^\s*[=+\-@]/.test(raw)` matches `=` on a non-number value | Prefixes `'` → `"'=HYPERLINK(""https://attacker.test"",""Open"")"` |
+| 3 | Spreadsheet application opens exported CSV | **Handled Safely — Rendered as literal text, not evaluated as formula** |
+
+#### Conclusion
+**Fix Verified** — Tested in `src/utils/businessLogic.test.ts` across `=`, `+`, `-`, `@`, `\t`, and leading-space payloads while keeping negative numeric values (`-42.5`) intact.
+
+---
+
+### 3. Pending Invited Member & Unverified Read Isolation
 #### Summary
 | Field | Value |
 |---|---|
 | Issue Type | Over-Permissive Membership Read Check |
 | Impact | High |
-| Affected File | `firestore.rules:57` |
-| Test Scenario | User B (`status: 'invited'`, not yet `'active'`) requests `GET /organizations/org_a/invoices/inv_1`. |
+| Affected File | `firestore.rules:45` |
+| Test Scenario | User B (`status: 'invited'`, or unverified token) requests `GET /organizations/org_a/invoices/inv_1`. |
 
 #### How It Was Fixed
-Updated `isOrgMember(orgId)` to require `get(.../members/$(request.auth.uid)).data.status == 'active'` whenever the caller is not the organization owner.
-
-#### Step-by-Step Trace
-| Step | What Happens in the Code | Outcome |
-|---|---|---|
-| 1 | Signed-in User B sends read request for `/organizations/org_a/invoices/inv_1` | Enters `match /invoices/{invoiceId}` `allow get` |
-| 2 | Evaluates `isOrgMember('org_a')` at `firestore.rules:57` | `isOrgOwner('org_a')` is false; inspects `members/$(uid).data.status` |
-| 3 | Member document has `status == 'invited'` (`!= 'active'`) | **Handled Safely — `PERMISSION_DENIED`** |
+Updated `isOrgOwner`, `isOrgMember`, `isOrgWriter`, and `isOrgManagerOrOwner` to require `isVerifiedUser()` (`request.auth.token.email_verified == true`) and active membership status (`status == 'active'`).
 
 #### Conclusion
-**Fix Verified** - Pending or unactivated invited accounts cannot read organization customer, finance, or audit records.
-
----
-
-### Unconstrained Subcollection Update Payload & Oversized ID Path Probe
-
-#### Summary
-| Field | Value |
-|---|---|
-| Issue Type | Unvalidated Update Field Keys & Path Identifier Format |
-| Impact | Medium |
-| Affected File | `src/lib/firestoreService.ts:44` |
-| Test Scenario | Caller passes `{ id: '../admin', orgId: 'hijacked', status: 'paid' }` into `updateOrgRecord(orgId, 'invoices', '../admin', ...)`. |
-
-#### How It Was Fixed
-Added `assertSafeId` validation against `^[a-zA-Z0-9_-]{1,128}$` before referencing Firestore paths and stripped non-allowlisted fields via `sanitizeAllowedUpdates` before issuing `updateDoc`, backed server-side by Firestore `isValidId` and `affectedKeys().hasOnly(...)` rules.
-
-#### Step-by-Step Trace
-| Step | What Happens in the Code | Outcome |
-|---|---|---|
-| 1 | Call enters `updateOrgRecord` at `src/lib/firestoreService.ts:340` | Reaches `assertSafeId` check |
-| 2 | `isSafeDocumentId('../admin')` returns `false` | Throws `'Invalid record identifier.'` immediately |
-| 3 | Even for a valid ID, `sanitizeAllowedUpdates` strips `id`/`orgId` keys | **Handled Safely — Path Rejected & Immutable Fields Stripped** |
-
-#### Conclusion
-**Fix Verified** - Path traversal characters and unexpected shadow keys are blocked at both the client service boundary and Firestore security rules.
+**Fix Verified** — Verified in `firestore.rules.test.ts` and validated with `@firebase/eslint-plugin-security-rules`.

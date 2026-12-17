@@ -14,9 +14,14 @@ import {
   getTrialSummary,
   toMinorUnits,
   universalSearch,
+  validateAppointmentInput,
   validateCustomerInput,
   validateFinanceInput,
+  validateInventoryInput,
+  validateMemberInput,
   validateTaskInput,
+  validateTicketInput,
+  validateWorkflowInput,
 } from './businessLogic';
 
 test('annual billing applies 20% discount across INR and USD', () => {
@@ -173,4 +178,36 @@ test('integer minor-unit monetary math prevents floating-point drift and compute
     lowStockCount: 1,
     scheduledAppointmentsCount: 1,
   });
+});
+
+test('CSV export neutralizes spreadsheet formula injection prefixes while keeping numeric values intact', () => {
+  const csv = buildCsvExport(
+    [
+      { name: '=HYPERLINK("https://evil.test","Open")', notes: '+SUM(1,2)', company: '-2+3', email: '@SUM(A1)', value: -42.5 },
+      { name: '\t=1+1', notes: ' =CMD()', company: 'Normal Corp', email: 'safe@tambeos.app', value: 1200 },
+    ],
+    ['name', 'notes', 'company', 'email', 'value'],
+  );
+  const lines = csv.split('\n');
+  assert.equal(lines[1], '"\'=HYPERLINK(""https://evil.test"",""Open"")","\'+SUM(1,2)",\'-2+3,\'@SUM(A1),-42.5');
+  assert.equal(lines[2], "'\t=1+1,' =CMD(),Normal Corp,safe@tambeos.app,1200");
+});
+
+test('module validators enforce length bounds, email syntax, and range limits', () => {
+  assert.ok(validateInventoryInput({ sku: '', name: 'Item', category: 'Core', supplier: 'S', stock: 1, reorderLevel: 0, unitPrice: 10 }));
+  assert.ok(validateInventoryInput({ sku: 'S1', name: 'Item', category: 'Core', supplier: 'S', stock: -1, reorderLevel: 0, unitPrice: 10 }));
+  assert.equal(validateInventoryInput({ sku: 'S1', name: 'Item', category: 'Core', supplier: 'S', stock: 5, reorderLevel: 2, unitPrice: 100 }), null);
+
+  assert.ok(validateAppointmentInput({ clientName: 'C', serviceName: 'S', staffName: 'St', scheduledAt: '2026-12-20', durationMins: 2 }));
+  assert.equal(validateAppointmentInput({ clientName: 'C', serviceName: 'S', staffName: 'St', scheduledAt: '2026-12-20', durationMins: 45 }), null);
+
+  assert.ok(validateWorkflowInput({ name: '', triggerEvent: 'Created', actionDescription: 'Notify' }));
+  assert.equal(validateWorkflowInput({ name: 'Auto-Invoice', triggerEvent: 'Created', actionDescription: 'Create draft invoice' }), null);
+
+  assert.ok(validateTicketInput({ subject: '', category: 'Operations' }));
+  assert.equal(validateTicketInput({ subject: 'Need export review', category: 'Operations' }), null);
+
+  assert.ok(validateMemberInput({ uid: '../bad', email: 'a@b.in', displayName: 'User', department: 'Ops' }));
+  assert.ok(validateMemberInput({ email: 'not-an-email', displayName: 'User', department: 'Ops' }));
+  assert.equal(validateMemberInput({ uid: 'usr_123', email: 'member@tambeos.in', displayName: 'Riya', department: 'Sales' }), null);
 });

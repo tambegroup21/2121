@@ -43,19 +43,19 @@ service cloud.firestore {
     }
 
     function isOrgOwner(orgId) {
-      return isSignedIn() &&
+      return isVerifiedUser() &&
         orgExists(orgId) &&
         get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerId == request.auth.uid;
     }
 
     function isOrgOwnerAfter(orgId) {
-      return isSignedIn() &&
+      return isVerifiedUser() &&
         existsAfter(/databases/$(database)/documents/organizations/$(orgId)) &&
         getAfter(/databases/$(database)/documents/organizations/$(orgId)).data.ownerId == request.auth.uid;
     }
 
     function isOrgMember(orgId) {
-      return isSignedIn() && (
+      return isVerifiedUser() && (
         isOrgOwner(orgId) || (
           exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)) &&
           get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.status == 'active'
@@ -64,7 +64,7 @@ service cloud.firestore {
     }
 
     function isOrgWriter(orgId) {
-      return isSignedIn() && (
+      return isVerifiedUser() && (
         isOrgOwner(orgId) || (
           exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)) &&
           get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.status == 'active' &&
@@ -74,7 +74,7 @@ service cloud.firestore {
     }
 
     function isOrgManagerOrOwner(orgId) {
-      return isSignedIn() && (
+      return isVerifiedUser() && (
         isOrgOwner(orgId) || (
           exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)) &&
           get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.status == 'active' &&
@@ -275,13 +275,25 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidAdminRecord(data, adminUid) {
+      return data.keys().hasAll(['uid', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.uid is string && data.uid == adminUid
+        && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+        && (!('grantedBy' in data) || (data.grantedBy is string && data.grantedBy.size() <= 128))
+        && data.createdAt is timestamp;
+    }
+
     // 4. Collection Rules
 
     // Admin Allowlist
     match /admins/{adminUid} {
       allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
       allow list: if isAdmin();
-      allow create, update, delete: if isAdmin() && isValidId(adminUid);
+      allow create, update: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming(), adminUid);
+      allow delete: if isAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
     }
 
     // Public Platform Config (Pricing & Announcements - Zero PII)
@@ -308,6 +320,7 @@ service cloud.firestore {
         && isValidId(userId)
         && isOwner(userId)
         && isValidUserProfile(incoming())
+        && (request.auth.token.email == null || incoming().email == request.auth.token.email)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isVerifiedUser()
@@ -323,12 +336,12 @@ service cloud.firestore {
 
     // Organizations (Tenant Root)
     match /organizations/{orgId} {
-      allow get: if isValidId(orgId) && isSignedIn() && (
+      allow get: if isValidId(orgId) && isVerifiedUser() && (
         existing().ownerId == request.auth.uid ||
         isOrgMember(orgId) ||
         isAdmin()
       );
-      allow list: if isSignedIn() && (
+      allow list: if isVerifiedUser() && (
         existing().ownerId == request.auth.uid ||
         isAdmin()
       );
@@ -337,6 +350,7 @@ service cloud.firestore {
         && isValidOrganization(incoming())
         && incoming().id == orgId
         && incoming().ownerId == request.auth.uid
+        && (isAdmin() || incoming().subscriptionStatus in ['free', 'trialing'])
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isVerifiedUser()
@@ -349,11 +363,14 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && (
           isAdmin() ||
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'name', 'workspaceType', 'industryId', 'country', 'currency', 'timezone',
-            'businessSize', 'planId', 'billingCycle', 'subscriptionStatus',
-            'trialStartedAt', 'trialEndsAt', 'trialConsentAccepted', 'activeModules', 'updatedAt'
-          ])
+          (
+            (incoming().subscriptionStatus in ['free', 'trialing', 'canceled'] || incoming().subscriptionStatus == existing().subscriptionStatus) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'workspaceType', 'industryId', 'country', 'currency', 'timezone',
+              'businessSize', 'planId', 'billingCycle', 'subscriptionStatus',
+              'trialStartedAt', 'trialEndsAt', 'trialConsentAccepted', 'activeModules', 'updatedAt'
+            ])
+          )
         );
       allow delete: if isVerifiedUser() && isValidId(orgId) && (existing().ownerId == request.auth.uid || isAdmin());
 
@@ -361,7 +378,7 @@ service cloud.firestore {
       match /members/{memberId} {
         allow get: if isValidId(orgId) && isValidId(memberId) && (
           isOrgMember(orgId) ||
-          (isSignedIn() && request.auth.uid == memberId) ||
+          (isVerifiedUser() && request.auth.uid == memberId) ||
           isAdmin()
         );
         allow list: if isValidId(orgId) && (isOrgMember(orgId) || isAdmin());
@@ -587,6 +604,7 @@ service cloud.firestore {
           && isValidId(logId)
           && (isOrgMember(orgId) || isOrgOwnerAfter(orgId) || isAdmin())
           && isValidAuditLog(incoming(), orgId)
+          && (request.auth.token.email == null || incoming().actorEmail == request.auth.token.email || incoming().actorEmail == '')
           && incoming().id == logId
           && incoming().createdAt == request.time;
         allow update, delete: if false;

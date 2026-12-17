@@ -47,4 +47,18 @@ test('firestore.rules and DRAFT_firestore.rules stay synchronized and enforce Di
   assert.match(rulesContent, /function isOrgManagerOrOwner\(orgId\)/);
   assert.match(rulesContent, /orgRole in \['owner', 'manager', 'staff'\]/);
   assert.match(rulesContent, /incoming\(\)\.orgRole != 'owner'/);
+
+  // 11. Client subscription self-activation guard (prevents setting 'active' directly without admin)
+  assert.match(rulesContent, /incoming\(\)\.subscriptionStatus in \['free', 'trialing'\]/);
+  assert.match(rulesContent, /incoming\(\)\.subscriptionStatus in \['free', 'trialing', 'canceled'\] \|\| incoming\(\)\.subscriptionStatus == existing\(\)\.subscriptionStatus/);
+
+  // 12. Auth token email consistency and verified-user org helpers
+  assert.match(rulesContent, /function isOrgOwner\(orgId\)\s*\{\s*return isVerifiedUser\(\)/);
+  assert.match(rulesContent, /function isOrgMember\(orgId\)\s*\{\s*return isVerifiedUser\(\)/);
+  assert.match(rulesContent, /incoming\(\)\.email == request\.auth\.token\.email/);
+  assert.match(rulesContent, /incoming\(\)\.actorEmail == request\.auth\.token\.email/);
+
+  // 13. Admin allowlist schema guard
+  assert.match(rulesContent, /function isValidAdminRecord\(data, adminUid\)/);
+  assert.match(rulesContent, /adminUid != request\.auth\.uid/);
 });

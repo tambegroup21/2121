@@ -80,12 +80,12 @@ export function AuthOnboarding({
     if (!firebaseUser) return;
     setFormError(null);
 
-    if (!displayName.trim()) {
-      setFormError('Please enter your full name.');
+    if (!displayName.trim() || displayName.trim().length > 120) {
+      setFormError('Please enter your full name (1–120 characters).');
       return;
     }
-    if (workspaceType === 'business' && !businessName.trim()) {
-      setFormError('Please enter your organization or shop name.');
+    if (workspaceType === 'business' && (!businessName.trim() || businessName.trim().length > 120)) {
+      setFormError('Please enter your organization or shop name (1–120 characters).');
       return;
     }
     if (selectedModules.length === 0) {

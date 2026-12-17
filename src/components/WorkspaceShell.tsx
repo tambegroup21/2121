@@ -75,9 +75,14 @@ import {
   formatCurrency,
   getTrialSummary,
   universalSearch,
+  validateAppointmentInput,
   validateCustomerInput,
   validateFinanceInput,
+  validateInventoryInput,
+  validateMemberInput,
   validateTaskInput,
+  validateTicketInput,
+  validateWorkflowInput,
 } from '../utils/businessLogic';
 import { getEffectiveOrgRole, hasPermission, type OrgRole } from '../utils/permissions';
 import { ExplorerDirectory, type ExplorerViewMode } from './ExplorerDirectory';
@@ -501,8 +506,20 @@ export function WorkspaceShell({
   const handleAddInventory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busyAction) return;
-    if (!invForm.sku.trim() || !invForm.name.trim()) {
-      fail('SKU and item name are required.');
+    const stock = Number(invForm.stock || 0);
+    const reorderLevel = Number(invForm.reorderLevel || 0);
+    const unitPrice = Number(invForm.unitPrice || 0);
+    const err = validateInventoryInput({
+      sku: invForm.sku,
+      name: invForm.name,
+      category: invForm.category.trim() || 'General',
+      supplier: invForm.supplier.trim() || 'Primary Supplier',
+      stock,
+      reorderLevel,
+      unitPrice,
+    });
+    if (err) {
+      fail(err);
       return;
     }
     const payload = {
@@ -510,9 +527,9 @@ export function WorkspaceShell({
       name: invForm.name.trim(),
       category: invForm.category.trim() || 'General',
       supplier: invForm.supplier.trim() || 'Primary Supplier',
-      stock: Math.max(0, Number(invForm.stock || 0)),
-      reorderLevel: Math.max(0, Number(invForm.reorderLevel || 0)),
-      unitPrice: Math.max(0, Number(invForm.unitPrice || 0)),
+      stock,
+      reorderLevel,
+      unitPrice,
       createdBy: actor.uid,
     };
     setBusyAction('inventory');
@@ -548,16 +565,24 @@ export function WorkspaceShell({
   const handleAddAppointment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busyAction) return;
-    if (!apptForm.clientName.trim() || !apptForm.serviceName.trim()) {
-      fail('Client and service name are required.');
+    const durationMins = Number(apptForm.durationMins || 30);
+    const err = validateAppointmentInput({
+      clientName: apptForm.clientName,
+      serviceName: apptForm.serviceName,
+      staffName: apptForm.staffName.trim() || 'Assigned Lead',
+      scheduledAt: apptForm.scheduledAt,
+      durationMins,
+    });
+    if (err) {
+      fail(err);
       return;
     }
     const payload = {
       clientName: apptForm.clientName.trim(),
       serviceName: apptForm.serviceName.trim(),
       staffName: apptForm.staffName.trim() || 'Assigned Lead',
-      scheduledAt: apptForm.scheduledAt,
-      durationMins: Math.max(15, Number(apptForm.durationMins || 30)),
+      scheduledAt: apptForm.scheduledAt.trim(),
+      durationMins,
       status: 'scheduled' as const,
       createdBy: actor.uid,
     };
@@ -599,8 +624,13 @@ export function WorkspaceShell({
       fail(entitlement.reason ?? 'Workflow limit reached.');
       return;
     }
-    if (!wfForm.name.trim()) {
-      fail('Workflow rule name is required.');
+    const err = validateWorkflowInput({
+      name: wfForm.name,
+      triggerEvent: wfForm.triggerEvent,
+      actionDescription: wfForm.actionDescription,
+    });
+    if (err) {
+      fail(err);
       return;
     }
     const payload = {
@@ -648,8 +678,12 @@ export function WorkspaceShell({
   const handleAddTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busyAction) return;
-    if (!ticketForm.subject.trim()) {
-      fail('Ticket subject is required.');
+    const err = validateTicketInput({
+      subject: ticketForm.subject,
+      category: ticketForm.category,
+    });
+    if (err) {
+      fail(err);
       return;
     }
     const payload = {
@@ -686,8 +720,14 @@ export function WorkspaceShell({
       fail(entitlement.reason ?? 'Seat limit reached.');
       return;
     }
-    if (!memberForm.email.trim() || !memberForm.displayName.trim()) {
-      fail('Member name and email are required.');
+    const err = validateMemberInput({
+      uid: memberForm.uid,
+      email: memberForm.email,
+      displayName: memberForm.displayName,
+      department: memberForm.department.trim() || 'Operations',
+    });
+    if (err) {
+      fail(err);
       return;
     }
     const memberUid = memberForm.uid.trim() || `inv_${Date.now().toString(36)}`;
@@ -2184,10 +2224,15 @@ export function WorkspaceShell({
                         value={activeOrg.currency}
                         onChange={async (e) => {
                           const nextCur = e.target.value as CurrencyCode;
-                          if (!isPreviewMode) {
-                            await updateOrganizationSettings(activeOrg.id, { currency: nextCur }, actor, `Changed currency to ${nextCur}`);
+                          try {
+                            if (!isPreviewMode) {
+                              await updateOrganizationSettings(activeOrg.id, { currency: nextCur }, actor, `Changed currency to ${nextCur}`);
+                            }
+                            onOrgUpdated({ ...activeOrg, currency: nextCur });
+                            notify(`Updated workspace currency to ${nextCur}.`);
+                          } catch (err) {
+                            fail(err instanceof Error ? err.message : 'Could not update workspace currency.');
                           }
-                          onOrgUpdated({ ...activeOrg, currency: nextCur });
                         }}
                         className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
                       >

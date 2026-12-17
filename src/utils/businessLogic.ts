@@ -154,11 +154,15 @@ export function universalSearch(
 
 export function buildCsvExport<T extends Record<string, unknown>>(rows: T[], columns: (keyof T)[]): string {
   const escape = (value: unknown): string => {
-    const str = value == null ? '' : String(value);
-    if (/[",\n\r]/.test(str)) {
-      return `"${str.replace(/"/g, '""')}"`;
+    const raw = value == null ? '' : String(value);
+    const neutralized =
+      typeof value !== 'number' && (/^[\t\r]/.test(raw) || /^\s*[=+\-@]/.test(raw))
+        ? `'${raw}`
+        : raw;
+    if (/[",\n\r]/.test(neutralized)) {
+      return `"${neutralized.replace(/"/g, '""')}"`;
     }
-    return str;
+    return neutralized;
   };
   const header = columns.map((c) => escape(String(c))).join(',');
   const lines = rows.map((row) => columns.map((col) => escape(row[col])).join(','));
@@ -225,6 +229,102 @@ export function validateFinanceInput(input: { reference: string; counterparty: s
   }
   if (Number.isNaN(input.amount) || input.amount < 0) {
     return 'Amount must be zero or greater.';
+  }
+  return null;
+}
+
+export function validateInventoryInput(input: {
+  sku: string;
+  name: string;
+  category: string;
+  supplier: string;
+  stock: number;
+  reorderLevel: number;
+  unitPrice: number;
+}): string | null {
+  if (!input.sku.trim() || input.sku.trim().length > 64) {
+    return 'SKU is required (max 64 characters).';
+  }
+  if (!input.name.trim() || input.name.trim().length > BLUEPRINT_LIMITS.maxNameLength) {
+    return `Item name must be between 1 and ${BLUEPRINT_LIMITS.maxNameLength} characters.`;
+  }
+  if (input.category.trim().length > 80) {
+    return 'Category must be at most 80 characters.';
+  }
+  if (input.supplier.trim().length > BLUEPRINT_LIMITS.maxNameLength) {
+    return `Supplier must be at most ${BLUEPRINT_LIMITS.maxNameLength} characters.`;
+  }
+  if (!Number.isFinite(input.stock) || input.stock < 0 || !Number.isFinite(input.reorderLevel) || input.reorderLevel < 0 || !Number.isFinite(input.unitPrice) || input.unitPrice < 0) {
+    return 'Stock, reorder level, and unit price must be zero or positive.';
+  }
+  return null;
+}
+
+export function validateAppointmentInput(input: {
+  clientName: string;
+  serviceName: string;
+  staffName: string;
+  scheduledAt: string;
+  durationMins: number;
+}): string | null {
+  if (!input.clientName.trim() || input.clientName.trim().length > BLUEPRINT_LIMITS.maxNameLength) {
+    return `Client name must be between 1 and ${BLUEPRINT_LIMITS.maxNameLength} characters.`;
+  }
+  if (!input.serviceName.trim() || input.serviceName.trim().length > BLUEPRINT_LIMITS.maxNameLength) {
+    return `Service name must be between 1 and ${BLUEPRINT_LIMITS.maxNameLength} characters.`;
+  }
+  if (input.staffName.trim().length > BLUEPRINT_LIMITS.maxNameLength) {
+    return `Staff name must be at most ${BLUEPRINT_LIMITS.maxNameLength} characters.`;
+  }
+  if (!input.scheduledAt.trim() || input.scheduledAt.trim().length > 64) {
+    return 'Scheduled date/time is required (max 64 characters).';
+  }
+  if (!Number.isFinite(input.durationMins) || input.durationMins < 5 || input.durationMins > 1440) {
+    return 'Duration must be between 5 and 1440 minutes.';
+  }
+  return null;
+}
+
+export function validateWorkflowInput(input: {
+  name: string;
+  triggerEvent: string;
+  actionDescription: string;
+}): string | null {
+  if (!input.name.trim() || input.name.trim().length > 140) {
+    return 'Workflow rule name must be between 1 and 140 characters.';
+  }
+  if (!input.triggerEvent.trim() || input.triggerEvent.trim().length > BLUEPRINT_LIMITS.maxNameLength) {
+    return `Trigger event must be between 1 and ${BLUEPRINT_LIMITS.maxNameLength} characters.`;
+  }
+  if (!input.actionDescription.trim() || input.actionDescription.trim().length > BLUEPRINT_LIMITS.maxTitleLength) {
+    return `Action description must be between 1 and ${BLUEPRINT_LIMITS.maxTitleLength} characters.`;
+  }
+  return null;
+}
+
+export function validateTicketInput(input: { subject: string; category: string }): string | null {
+  if (!input.subject.trim() || input.subject.trim().length > BLUEPRINT_LIMITS.maxSubjectLength) {
+    return `Ticket subject must be between 1 and ${BLUEPRINT_LIMITS.maxSubjectLength} characters.`;
+  }
+  if (input.category.trim().length > 64) {
+    return 'Category must be at most 64 characters.';
+  }
+  return null;
+}
+
+export function validateMemberInput(input: { uid?: string; email: string; displayName: string; department: string }): string | null {
+  if (input.uid && input.uid.trim() && (!BLUEPRINT_LIMITS.idPattern.test(input.uid.trim()) || input.uid.trim().length > BLUEPRINT_LIMITS.maxIdLength)) {
+    return 'Member UID may only contain letters, numbers, underscores, and hyphens.';
+  }
+  const email = input.email.trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > BLUEPRINT_LIMITS.maxEmailLength) {
+    return 'Please enter a valid member email address.';
+  }
+  if (!input.displayName.trim() || input.displayName.trim().length > BLUEPRINT_LIMITS.maxNameLength) {
+    return `Display name must be between 1 and ${BLUEPRINT_LIMITS.maxNameLength} characters.`;
+  }
+  if (!input.department.trim() || input.department.trim().length > 80) {
+    return 'Department must be between 1 and 80 characters.';
   }
   return null;
 }
