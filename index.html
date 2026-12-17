@@ -3,51 +3,92 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TambeOS – One Platform. Every Business. Infinite Possibilities.</title>
+    <title>TambeOS – Universal Business Operating System</title>
     <meta
       name="description"
-      content="TambeOS is a universal business operating system built for individuals, freelancers, startups, and enterprises. Start in India from ₹0 with 40+ industry blueprints."
+      content="Unify CRM, projects, GST invoicing, inventory, appointments, and workflows in one adaptive workspace. Start free at ₹0 with 43+ industry blueprints."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#1D4ED8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href="https://tambeos.netlify.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="TambeOS" />
     <meta property="og:url" content="https://tambeos.netlify.app/" />
-    <meta property="og:title" content="TambeOS – One Platform. Every Business. Infinite Possibilities." />
+    <meta property="og:title" content="TambeOS – Universal Business Operating System" />
     <meta
       property="og:description"
-      content="Run CRM, projects, invoicing, inventory, appointments, HR, and cross-module workflows in one unified workspace."
+      content="Unify CRM, projects, GST invoicing, inventory, appointments, and workflows in one adaptive workspace. Start free at ₹0 with 43+ industry blueprints."
     />
+    <meta property="og:image" content="https://tambeos.netlify.app/src/assets/images/hero_tambeos_workspace_1797421948543.jpg" />
+    <meta property="og:image:alt" content="TambeOS Bengaluru operations workspace with modular business tools" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="TambeOS – Universal Business Operating System" />
     <meta
       name="twitter:description"
       content="Manage customers, operations, billing, and industry workflows in one adaptive workspace starting at ₹0."
     />
+    <meta name="twitter:image" content="https://tambeos.netlify.app/src/assets/images/hero_tambeos_workspace_1797421948543.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="application/ld+json">
+    <script type="application/ld+json" data-tambeos-ld="true">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "TambeOS",
-        "url": "https://tambeos.netlify.app/",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web",
-        "description": "Universal business operating system for freelancers, small businesses, and enterprises across 40+ industries.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "INR"
-        }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://tambeos.netlify.app/#organization",
+            "name": "TambeOS",
+            "url": "https://tambeos.netlify.app/",
+            "logo": "https://tambeos.netlify.app/favicon.svg",
+            "description": "Universal Business Operating System built for individuals, freelancers, small businesses, and enterprises across 43+ verticals."
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://tambeos.netlify.app/#website",
+            "name": "TambeOS",
+            "url": "https://tambeos.netlify.app/",
+            "publisher": { "@id": "https://tambeos.netlify.app/#organization" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://tambeos.netlify.app/#software",
+            "name": "TambeOS",
+            "url": "https://tambeos.netlify.app/",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "description": "Unified multi-tenant business operating system combining CRM, projects, invoicing, inventory, appointments, workflows, and portable exports.",
+            "offers": [
+              { "@type": "Offer", "name": "Free Plan", "price": "0", "priceCurrency": "INR" },
+              { "@type": "Offer", "name": "Basic Plan", "price": "79", "priceCurrency": "INR" },
+              { "@type": "Offer", "name": "Starter Plan", "price": "249", "priceCurrency": "INR" },
+              { "@type": "Offer", "name": "Professional Plan", "price": "799", "priceCurrency": "INR" },
+              { "@type": "Offer", "name": "Business / Enterprise Plan", "price": "2499", "priceCurrency": "INR" }
+            ]
+          }
+        ]
       }
     </script>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:720px;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6">
+        <h1>TambeOS – Universal Business Operating System</h1>
+        <p>TambeOS unifies CRM, project tracking, GST-ready invoicing, inventory, appointments, HR, and cross-module workflows across 43+ industry blueprints—starting free at ₹0/month with multi-tenant organization isolation and JSON/CSV portability.</p>
+        <nav aria-label="Primary links">
+          <a href="/">Platform</a> ·
+          <a href="/industries">43+ Industry Blueprints</a> ·
+          <a href="/pricing">Pricing (₹0–₹2,499/mo)</a> ·
+          <a href="/lab">Innovation Lab</a> ·
+          <a href="/support">Security &amp; Support</a>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

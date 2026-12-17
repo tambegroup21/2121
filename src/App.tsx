@@ -5,6 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { IndustriesPage } from './components/IndustriesPage';
 import { InnovationLabPage } from './components/InnovationLabPage';
 import { LandingPage } from './components/LandingPage';
+import { NotFoundPage } from './components/NotFoundPage';
 import { PricingPage } from './components/PricingPage';
 import { SupportCenterPage } from './components/SupportCenterPage';
 import { TopBar, type PublicRoute } from './components/TopBar';
@@ -18,21 +19,19 @@ import {
   setActiveOrganization,
 } from './lib/firestoreService';
 import type { Organization, PlanId, PlatformPublicConfig } from './types/tambeos';
+import {
+  ROUTE_PATHS,
+  applyRouteSeo,
+  normalizeRoutePath,
+  resolveRouteFromLocation,
+  type AppRoute,
+} from './utils/seo';
 import { persistThemePreference, readStoredTheme } from './utils/theme';
 
 export default function App() {
-  const [route, setRoute] = useState<PublicRoute>(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('autostart') === '1') return 'workspace';
-    const path = window.location.pathname;
-    if (path === '/pricing') return 'pricing';
-    if (path === '/industries') return 'industries';
-    if (path === '/lab') return 'lab';
-    if (path === '/support') return 'support';
-    if (path === '/auth') return 'auth';
-    if (path === '/app') return 'workspace';
-    return 'landing';
-  });
+  const [route, setRoute] = useState<AppRoute>(() =>
+    resolveRouteFromLocation(window.location.pathname, window.location.search),
+  );
 
   const [darkMode, setDarkMode] = useState<boolean>(() => readStoredTheme() === 'dark');
   const [authReady, setAuthReady] = useState(false);
@@ -98,6 +97,27 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const isPreviewQuery = params.get('autostart') === '1';
+    applyRouteSeo(route, { isPreviewQuery: isPreviewQuery || isPreviewMode });
+  }, [route, isPreviewMode]);
+
+  useEffect(() => {
+    const normalized = normalizeRoutePath(window.location.pathname);
+    if (window.location.pathname !== normalized && window.location.pathname !== '/') {
+      window.history.replaceState({}, '', `${normalized}${window.location.search}${window.location.hash}`);
+    }
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const autostart = params.get('autostart') === '1';
+      setIsPreviewMode(autostart);
+      setRoute(resolveRouteFromLocation(window.location.pathname, window.location.search));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
       if (!user) {
@@ -117,7 +137,7 @@ export default function App() {
           setIsPreviewMode(false);
         }
       } catch (err) {
-        console.error('Auth bootstrap error:', err);
+        console.error('Auth bootstrap error:', err instanceof Error ? err.message : 'Initialization issue');
       } finally {
         setLoadingWorkspace(false);
         setAuthReady(true);
@@ -128,16 +148,7 @@ export default function App() {
 
   const navigate = (next: PublicRoute) => {
     setRoute(next);
-    const pathMap: Record<PublicRoute, string> = {
-      landing: '/',
-      industries: '/industries',
-      pricing: '/pricing',
-      lab: '/lab',
-      support: '/support',
-      auth: '/auth',
-      workspace: '/app',
-    };
-    window.history.pushState({}, '', pathMap[next]);
+    window.history.pushState({}, '', ROUTE_PATHS[next]);
     const prefersReduced =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -354,6 +365,7 @@ export default function App() {
               onBackHome={() => navigate('landing')}
             />
           )}
+          {route === 'not-found' && <NotFoundPage onNavigate={navigate} />}
         </div>
       </div>
     </ErrorBoundary>

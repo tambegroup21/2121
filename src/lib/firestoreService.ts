@@ -33,11 +33,46 @@ import {
   type WorkflowRule,
   type WorkspaceType,
 } from '../types/tambeos';
+import { enforceRateLimit, generateSecureId, isSafeDocumentId } from '../utils/rateLimit';
 import { db, handleFirestoreError, OperationType } from './firebase';
 
-function makeId(prefix: string): string {
-  const rand = Math.random().toString(36).slice(2, 8);
-  return `${prefix}_${Date.now().toString(36)}_${rand}`;
+type OrgSubcollection =
+  | 'customers'
+  | 'tasks'
+  | 'invoices'
+  | 'inventory'
+  | 'appointments'
+  | 'workflows'
+  | 'tickets';
+
+const ALLOWED_UPDATE_FIELDS: Record<OrgSubcollection, readonly string[]> = {
+  customers: ['name', 'email', 'phone', 'company', 'stage', 'value', 'notes'],
+  tasks: ['project', 'title', 'assignee', 'priority', 'status', 'dueDate'],
+  invoices: ['reference', 'kind', 'counterparty', 'amount', 'currency', 'status', 'dueDate'],
+  inventory: ['sku', 'name', 'category', 'supplier', 'stock', 'reorderLevel', 'unitPrice'],
+  appointments: ['clientName', 'serviceName', 'staffName', 'scheduledAt', 'durationMins', 'status'],
+  workflows: ['name', 'triggerModule', 'triggerEvent', 'actionModule', 'actionDescription', 'enabled', 'runsCount'],
+  tickets: ['subject', 'category', 'priority', 'status'],
+};
+
+function assertSafeId(id: string, label: string): void {
+  if (!isSafeDocumentId(id)) {
+    throw new Error(`Invalid ${label} identifier.`);
+  }
+}
+
+function sanitizeAllowedUpdates(
+  subcollection: OrgSubcollection,
+  updates: Record<string, unknown>,
+): Record<string, unknown> {
+  const allowed = new Set(ALLOWED_UPDATE_FIELDS[subcollection]);
+  const sanitized: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(updates)) {
+    if (allowed.has(key) && value !== undefined) {
+      sanitized[key] = value;
+    }
+  }
+  return sanitized;
 }
 
 export async function getPublicPlatformConfig(): Promise<PlatformPublicConfig | null> {
@@ -54,6 +89,7 @@ export async function savePublicPlatformConfig(
   config: Omit<PlatformPublicConfig, 'updatedAt'>,
 ): Promise<void> {
   const path = 'platformConfig/public';
+  enforceRateLimit('firestore:admin-config', 10, 60_000, 'Too many configuration saves.');
   try {
     await setDoc(doc(db, 'platformConfig', 'public'), {
       announcement: config.announcement.slice(0, 300),
@@ -68,6 +104,7 @@ export async function savePublicPlatformConfig(
 }
 
 export async function ensureUserProfile(user: User): Promise<UserProfile> {
+  assertSafeId(user.uid, 'user');
   const path = `users/${user.uid}`;
   try {
     const ref = doc(db, 'users', user.uid);
@@ -99,6 +136,7 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
 }
 
 export async function listUserOrganizations(uid: string): Promise<Organization[]> {
+  assertSafeId(uid, 'user');
   const path = 'organizations';
   try {
     const q = query(
@@ -127,7 +165,10 @@ export async function createWorkspaceFromOnboarding(params: {
   planId: PlanId;
   startTrial: boolean;
 }): Promise<Organization> {
-  const orgId = makeId(params.workspaceType === 'personal' ? 'pers' : 'org');
+  enforceRateLimit('firestore:onboarding', 3, 60_000, 'Workspace creation rate limit reached.');
+  assertSafeId(params.user.uid, 'user');
+
+  const orgId = generateSecureId(params.workspaceType === 'personal' ? 'pers' : 'org');
   const orgPath = `organizations/${orgId}`;
   const now = new Date();
   const trialEnd = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -173,8 +214,7 @@ export async function createWorkspaceFromOnboarding(params: {
     };
     batch.set(doc(db, 'organizations', orgId, 'members', params.user.uid), member);
 
-    // Seed initial blueprint workflow for the chosen industry
-    const wfId = makeId('wf');
+    const wfId = generateSecureId('wf');
     const wf: WorkflowRule = {
       id: wfId,
       orgId,
@@ -191,7 +231,7 @@ export async function createWorkspaceFromOnboarding(params: {
     };
     batch.set(doc(db, 'organizations', orgId, 'workflows', wfId), wf);
 
-    const logId = makeId('log');
+    const logId = generateSecureId('log');
     const log: AuditLog = {
       id: logId,
       orgId,
@@ -206,7 +246,7 @@ export async function createWorkspaceFromOnboarding(params: {
 
     const userUpdate: Record<string, unknown> = {
       displayName: params.displayName.slice(0, 120),
-      country: params.country.slice(0, 64),
+      country: safeCountry,
       activeOrgId: orgId,
       onboardingCompleted: true,
       updatedAt: serverTimestamp(),
@@ -229,6 +269,9 @@ export async function updateOrganizationSettings(
   actor: { uid: string; email: string },
   auditSummary: string,
 ): Promise<void> {
+  assertSafeId(orgId, 'organization');
+  assertSafeId(actor.uid, 'actor');
+  enforceRateLimit(`firestore:write:${orgId}`, 30, 10_000);
   const path = `organizations/${orgId}`;
   try {
     const batch = writeBatch(db);
@@ -236,7 +279,7 @@ export async function updateOrganizationSettings(
       ...updates,
       updatedAt: serverTimestamp(),
     });
-    const logId = makeId('log');
+    const logId = generateSecureId('log');
     batch.set(doc(db, 'organizations', orgId, 'auditLogs', logId), {
       id: logId,
       orgId,
@@ -254,6 +297,7 @@ export async function updateOrganizationSettings(
 }
 
 export async function loadOrganizationWorkspace(orgId: string) {
+  assertSafeId(orgId, 'organization');
   const sub = async <T>(name: string, orderField = 'createdAt'): Promise<T[]> => {
     const path = `organizations/${orgId}/${name}`;
     try {
@@ -297,14 +341,18 @@ export async function loadOrganizationWorkspace(orgId: string) {
 
 export async function addOrgRecord<T extends object>(
   orgId: string,
-  subcollection: 'customers' | 'tasks' | 'invoices' | 'inventory' | 'appointments' | 'workflows' | 'tickets',
+  subcollection: OrgSubcollection,
   idPrefix: string,
   payload: Omit<T, 'id' | 'orgId' | 'createdAt' | 'updatedAt'>,
   actor: { uid: string; email: string },
   auditAction: string,
   auditSummary: string,
 ): Promise<T> {
-  const id = makeId(idPrefix);
+  assertSafeId(orgId, 'organization');
+  assertSafeId(actor.uid, 'actor');
+  enforceRateLimit(`firestore:write:${orgId}`, 30, 10_000);
+
+  const id = generateSecureId(idPrefix);
   const path = `organizations/${orgId}/${subcollection}/${id}`;
   const fullRecord = {
     ...payload,
@@ -318,7 +366,7 @@ export async function addOrgRecord<T extends object>(
   try {
     const batch = writeBatch(db);
     batch.set(doc(db, 'organizations', orgId, subcollection, id), fullRecord);
-    const logId = makeId('log');
+    const logId = generateSecureId('log');
     batch.set(doc(db, 'organizations', orgId, 'auditLogs', logId), {
       id: logId,
       orgId,
@@ -338,14 +386,19 @@ export async function addOrgRecord<T extends object>(
 
 export async function updateOrgRecord(
   orgId: string,
-  subcollection: 'customers' | 'tasks' | 'invoices' | 'inventory' | 'appointments' | 'workflows' | 'tickets',
+  subcollection: OrgSubcollection,
   id: string,
   updates: Record<string, unknown>,
 ): Promise<void> {
+  assertSafeId(orgId, 'organization');
+  assertSafeId(id, 'record');
+  enforceRateLimit(`firestore:write:${orgId}`, 30, 10_000);
+
+  const safeUpdates = sanitizeAllowedUpdates(subcollection, updates);
   const path = `organizations/${orgId}/${subcollection}/${id}`;
   try {
     await updateDoc(doc(db, 'organizations', orgId, subcollection, id), {
-      ...updates,
+      ...safeUpdates,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -355,9 +408,13 @@ export async function updateOrgRecord(
 
 export async function deleteOrgRecord(
   orgId: string,
-  subcollection: 'customers' | 'tasks' | 'invoices' | 'inventory' | 'appointments' | 'workflows' | 'tickets',
+  subcollection: OrgSubcollection,
   id: string,
 ): Promise<void> {
+  assertSafeId(orgId, 'organization');
+  assertSafeId(id, 'record');
+  enforceRateLimit(`firestore:write:${orgId}`, 30, 10_000);
+
   const path = `organizations/${orgId}/${subcollection}/${id}`;
   try {
     await deleteDoc(doc(db, 'organizations', orgId, subcollection, id));
@@ -370,10 +427,19 @@ export async function addOrgMember(
   orgId: string,
   member: Omit<OrganizationMember, 'joinedAt'>,
 ): Promise<void> {
+  assertSafeId(orgId, 'organization');
+  assertSafeId(member.uid, 'member');
+  enforceRateLimit(`firestore:write:${orgId}`, 20, 60_000);
+
   const path = `organizations/${orgId}/members/${member.uid}`;
   try {
     await setDoc(doc(db, 'organizations', orgId, 'members', member.uid), {
-      ...member,
+      uid: member.uid,
+      email: member.email.trim().slice(0, 254),
+      displayName: member.displayName.trim().slice(0, 120),
+      orgRole: member.orgRole,
+      department: member.department.trim().slice(0, 80),
+      status: member.status,
       joinedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -389,13 +455,18 @@ export async function updateOrgMemberRole(
   actor: { uid: string; email: string },
   memberEmail: string,
 ): Promise<void> {
+  assertSafeId(orgId, 'organization');
+  assertSafeId(memberUid, 'member');
+  assertSafeId(actor.uid, 'actor');
+  enforceRateLimit(`firestore:write:${orgId}`, 20, 60_000);
+
   const path = `organizations/${orgId}/members/${memberUid}`;
   try {
     const batch = writeBatch(db);
     batch.update(doc(db, 'organizations', orgId, 'members', memberUid), {
       orgRole: nextRole,
     });
-    const logId = makeId('log');
+    const logId = generateSecureId('log');
     batch.set(doc(db, 'organizations', orgId, 'auditLogs', logId), {
       id: logId,
       orgId,
@@ -413,6 +484,8 @@ export async function updateOrgMemberRole(
 }
 
 export async function setActiveOrganization(uid: string, orgId: string): Promise<void> {
+  assertSafeId(uid, 'user');
+  assertSafeId(orgId, 'organization');
   const path = `users/${uid}`;
   try {
     await updateDoc(doc(db, 'users', uid), {

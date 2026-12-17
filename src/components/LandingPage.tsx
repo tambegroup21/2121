@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { ArrowRight, Layers, Lock, Moon, Play, Sun, Workflow } from 'lucide-react';
 import type { PublicRoute } from './TopBar';
 
@@ -15,11 +15,13 @@ function ImageWithFallback({
   alt,
   title,
   className,
+  priority = false,
 }: {
   src: string;
   alt: string;
   title: string;
   className?: string;
+  priority?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -39,6 +41,9 @@ function ImageWithFallback({
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
+      decoding="async"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
       onError={() => setFailed(true)}
       className={className}
     />
@@ -69,14 +74,20 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <button
-                type="button"
-                onClick={() => onNavigate('auth')}
+              <a
+                href="/auth"
+                rel="nofollow"
+                onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                    e.preventDefault();
+                    onNavigate('auth');
+                  }
+                }}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-700 text-white text-sm font-semibold hover:bg-blue-800 shadow-sm cursor-pointer os-interactive-btn"
               >
                 <span>Create Free Workspace</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </a>
 
               <button
                 type="button"
@@ -103,6 +114,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
                 src="/src/assets/images/hero_tambeos_workspace_1797421948543.jpg"
                 alt="Sunlit TambeOS Bengaluru operations workspace with clean desk hardware and frosted architectural partitions"
                 title="TambeOS Universal Business Workspace"
+                priority
                 className="w-full h-full object-cover"
               />
             </div>
@@ -175,14 +187,19 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
               </p>
             </div>
             <div className="flex flex-wrap gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => onNavigate('industries')}
+              <a
+                href="/industries"
+                onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                    e.preventDefault();
+                    onNavigate('industries');
+                  }
+                }}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
               >
                 <span>Browse all 43+ industry blueprints</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </a>
             </div>
           </div>
 
@@ -223,13 +240,18 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
                 Every customer, invoice, and document is scoped to its organization ID and enforced by server-side database security rules plus append-only operational audit logs.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('support')}
+            <a
+              href="/support"
+              onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                  e.preventDefault();
+                  onNavigate('support');
+                }
+              }}
               className="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
             >
               Read Security Overview
-            </button>
+            </a>
           </div>
         </div>
       </section>
@@ -245,13 +267,18 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
               Preview an interactive industry workspace immediately—no credit card required.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('industries')}
+          <a
+            href="/industries"
+            onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                e.preventDefault();
+                onNavigate('industries');
+              }
+            }}
             className="text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
             View all industries
-          </button>
+          </a>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -331,10 +358,10 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-6 text-sm text-slate-600 dark:text-slate-300">
-            <button type="button" onClick={() => onNavigate('pricing')} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Pricing</button>
-            <button type="button" onClick={() => onNavigate('industries')} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Industries</button>
-            <button type="button" onClick={() => onNavigate('lab')} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Innovation Lab</button>
-            <button type="button" onClick={() => onNavigate('support')} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Support & Legal</button>
+            <a href="/pricing" onClick={(e: MouseEvent<HTMLAnchorElement>) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); onNavigate('pricing'); } }} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Pricing</a>
+            <a href="/industries" onClick={(e: MouseEvent<HTMLAnchorElement>) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); onNavigate('industries'); } }} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Industries</a>
+            <a href="/lab" onClick={(e: MouseEvent<HTMLAnchorElement>) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); onNavigate('lab'); } }} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Innovation Lab</a>
+            <a href="/support" onClick={(e: MouseEvent<HTMLAnchorElement>) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); onNavigate('support'); } }} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Support & Legal</a>
             <a href="/sitemap.xml" className="hover:text-slate-950 dark:hover:text-white">Sitemap</a>
             <a href="/robots.txt" className="hover:text-slate-950 dark:hover:text-white">Robots</a>
             {onToggleDarkMode && (

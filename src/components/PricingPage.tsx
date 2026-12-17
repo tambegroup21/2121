@@ -214,13 +214,18 @@ export function PricingPage({ onSelectPlan, onNavigate, platformConfig }: Pricin
             Your workspace clearly displays exact trial start and expiration dates. TambeOS never charges a card without explicit authorization. If your trial ends without selecting a paid plan, your account smoothly continues on the Free tier with all existing records preserved.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => onNavigate('support')}
+        <a
+          href="/support"
+          onClick={(e) => {
+            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+              e.preventDefault();
+              onNavigate('support');
+            }
+          }}
           className="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
         >
           Read Billing & Refund Policy
-        </button>
+        </a>
       </section>
     </main>
   );

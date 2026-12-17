@@ -20,3 +20,7 @@
 10. **Immutable Owner Swap**: Owner A updating `/organizations/org_a` with `{ ownerId: 'uid_b' }` -> DENIED.
 11. **Timestamp Backdating**: Creating `/organizations/org_a/tasks/t1` with `createdAt: '2020-01-01T00:00:00Z'` instead of `request.time` -> DENIED.
 12. **Public User Modifying Platform Pricing**: Non-admin User A writing `/platformConfig/public` -> DENIED.
+13. **Pending Invited Member Subcollection Read**: Invited member (`status == 'invited'`) reading `/organizations/org_a/customers/*` or `/organizations/org_a/invoices/*` -> DENIED (`isOrgMember` requires `status == 'active'`).
+14. **Paid Invoice Deletion by Non-Admin**: Org owner deleting a `status == 'paid'` invoice -> DENIED (`existing().status != 'paid' || isAdmin()`).
+15. **Arbitrary Platform Config Probing**: Non-admin User A reading `/platformConfig/internal_secrets` -> DENIED (`configId == 'public' || isAdmin()`).
+

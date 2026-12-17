@@ -56,8 +56,10 @@ service cloud.firestore {
 
     function isOrgMember(orgId) {
       return isSignedIn() && (
-        isOrgOwner(orgId) ||
-        exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid))
+        isOrgOwner(orgId) || (
+          exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.status == 'active'
+        )
       );
     }
 
@@ -284,7 +286,7 @@ service cloud.firestore {
 
     // Public Platform Config (Pricing & Announcements - Zero PII)
     match /platformConfig/{configId} {
-      allow get: if isValidId(configId);
+      allow get: if isValidId(configId) && (configId == 'public' || isAdmin());
       allow list: if isAdmin();
       allow create: if isAdmin()
         && isValidId(configId)
@@ -323,7 +325,7 @@ service cloud.firestore {
     match /organizations/{orgId} {
       allow get: if isValidId(orgId) && isSignedIn() && (
         existing().ownerId == request.auth.uid ||
-        exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)) ||
+        isOrgMember(orgId) ||
         isAdmin()
       );
       allow list: if isSignedIn() && (
@@ -357,7 +359,11 @@ service cloud.firestore {
 
       // Organization Members
       match /members/{memberId} {
-        allow get: if isValidId(orgId) && isValidId(memberId) && (isOrgMember(orgId) || isAdmin());
+        allow get: if isValidId(orgId) && isValidId(memberId) && (
+          isOrgMember(orgId) ||
+          (isSignedIn() && request.auth.uid == memberId) ||
+          isAdmin()
+        );
         allow list: if isValidId(orgId) && (isOrgMember(orgId) || isAdmin());
         allow create: if isVerifiedUser()
           && isValidId(orgId)
@@ -365,7 +371,8 @@ service cloud.firestore {
           && (isOrgOwner(orgId) || isOrgOwnerAfter(orgId) || isAdmin())
           && isValidOrgMember(incoming())
           && incoming().uid == memberId
-          && incoming().joinedAt == request.time;
+          && incoming().joinedAt == request.time
+          && (incoming().orgRole != 'owner' || memberId == request.auth.uid || isAdmin());
         allow update: if isVerifiedUser()
           && isValidId(orgId)
           && isValidId(memberId)
@@ -373,8 +380,9 @@ service cloud.firestore {
           && isValidOrgMember(incoming())
           && incoming().uid == existing().uid
           && incoming().joinedAt == existing().joinedAt
+          && (incoming().orgRole != 'owner' || existing().orgRole == 'owner' || isAdmin())
           && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'orgRole', 'department', 'status']);
-        allow delete: if isVerifiedUser() && isValidId(orgId) && isValidId(memberId) && (isOrgOwner(orgId) || isAdmin());
+        allow delete: if isVerifiedUser() && isValidId(orgId) && isValidId(memberId) && ((isOrgOwner(orgId) && existing().orgRole != 'owner') || isAdmin());
       }
 
       // CRM Customers
@@ -459,7 +467,7 @@ service cloud.firestore {
             isAdmin() ||
             incoming().diff(existing()).affectedKeys().hasOnly(['reference', 'kind', 'counterparty', 'amount', 'currency', 'status', 'dueDate', 'updatedAt'])
           );
-        allow delete: if isVerifiedUser() && isValidId(orgId) && isValidId(invoiceId) && (isOrgOwner(orgId) || isAdmin());
+        allow delete: if isVerifiedUser() && isValidId(orgId) && isValidId(invoiceId) && ((isOrgOwner(orgId) && existing().status != 'paid') || isAdmin());
       }
 
       // Inventory & Suppliers

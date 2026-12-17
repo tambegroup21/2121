@@ -65,13 +65,19 @@ export function SupportCenterPage({ onNavigate }: SupportCenterPageProps) {
             <li>Start managing customers, tasks, invoices, and workflows immediately.</li>
           </ol>
           <div className="pt-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('auth')}
-              className="px-4 py-2 rounded-lg bg-blue-700 text-white text-sm font-medium hover:bg-blue-800 cursor-pointer"
+            <a
+              href="/auth"
+              rel="nofollow"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                  e.preventDefault();
+                  onNavigate('auth');
+                }
+              }}
+              className="inline-block px-4 py-2 rounded-lg bg-blue-700 text-white text-sm font-medium hover:bg-blue-800 cursor-pointer"
             >
               Open Onboarding
-            </button>
+            </a>
           </div>
         </section>
       </div>

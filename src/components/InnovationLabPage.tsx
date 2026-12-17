@@ -347,13 +347,19 @@ export function InnovationLabPage({ onNavigate, onLaunchPreview }: InnovationLab
           </dl>
 
           <div className="pt-2 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('auth')}
-              className="px-4 py-2 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-950 text-sm font-medium cursor-pointer"
+            <a
+              href="/auth"
+              rel="nofollow"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                  e.preventDefault();
+                  onNavigate('auth');
+                }
+              }}
+              className="inline-block px-4 py-2 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-950 text-sm font-medium cursor-pointer"
             >
               Sign In to Provision Workspace
-            </button>
+            </a>
           </div>
         </section>
       </div>
