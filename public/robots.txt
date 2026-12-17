@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /pricing
+Allow: /industries
+Allow: /lab
+Allow: /support
+Allow: /assets/
+Disallow: /app
+Disallow: /auth
+Disallow: /admin
+Disallow: /api
+
+Sitemap: https://tambeos.netlify.app/sitemap.xml
