@@ -39,7 +39,7 @@ export function IndustriesPage({ onLaunchBlueprint }: IndustriesPageProps) {
           Industry-adapted dashboards, terminology, and module stacks
         </h1>
         <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-          Select your business type to inspect how TambeOS tailors terminology, activates only relevant modules, and configures cross-module workflows.
+          Select your business type to inspect how Tambe OS (TambeOS) software tailors terminology, activates relevant modules, and configures cross-module workflows.
         </p>
       </div>
 

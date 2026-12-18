@@ -147,13 +147,13 @@ export function InnovationLabPage({ onNavigate, onLaunchPreview }: InnovationLab
     <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16 space-y-12">
       <div className="max-w-3xl space-y-3">
         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-          TambeOS Innovation Lab · Feasibility, Architecture & Live Prototypes
+          Tambe OS (TambeOS) Innovation Lab · Feasibility, Architecture &amp; Live Prototypes
         </p>
         <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white [text-wrap:balance]">
           Practical systems engineering beyond standard dashboards
         </h1>
         <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-          Every TambeOS Innovation Lab concept is evaluated honestly for user problem, technical architecture, operating cost, security boundaries, and current limitations.
+          Every Tambe OS (TambeOS) Innovation Lab concept is evaluated honestly for user problem, technical architecture, operating cost, security boundaries, and current limitations.
         </p>
       </div>
 

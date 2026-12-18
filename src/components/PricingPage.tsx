@@ -211,7 +211,7 @@ export function PricingPage({ onSelectPlan, onNavigate, platformConfig }: Pricin
             <h2 className="font-display text-lg font-bold">Ethical 30-Day Free Trial Guarantee</h2>
           </div>
           <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Your workspace clearly displays exact trial start and expiration dates. TambeOS never charges a card without explicit authorization. If your trial ends without selecting a paid plan, your account smoothly continues on the Free tier with all existing records preserved.
+            Your workspace clearly displays exact trial start and expiration dates. Tambe OS (TambeOS) never charges a card without explicit authorization. If your trial ends without selecting a paid plan, your account smoothly continues on the Free tier with all existing records preserved.
           </p>
         </div>
         <a

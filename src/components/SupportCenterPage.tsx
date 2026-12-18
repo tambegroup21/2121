@@ -16,7 +16,7 @@ export function SupportCenterPage({ onNavigate }: SupportCenterPageProps) {
           Built on verifiable engineering and clear customer rights
         </h1>
         <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-          Learn how TambeOS isolates tenant data, handles 30-day trials without surprise charges, and keeps your records portable.
+          Learn how Tambe OS (TambeOS) isolates tenant data, handles 30-day trials without surprise charges, and keeps your business records portable.
         </p>
       </div>
 

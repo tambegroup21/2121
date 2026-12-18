@@ -71,13 +71,13 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
             <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 tracking-wide">
-              TambeOS (Tambe OS) · India-First Universal Business Software
+              Official Website · Tambe OS Software (TambeOS)
             </p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight leading-[1.08] text-slate-950 dark:text-white [text-wrap:balance]">
-              TambeOS: Universal Business Operating System
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight leading-[1.08] text-slate-950 dark:text-white [text-wrap:balance]">
+              Tambe OS (TambeOS) — Universal Business Operating System
             </h1>
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-              Tambe OS (TambeOS) unifies CRM, project tracking, GST-ready invoicing, inventory control, client bookings, team management, and portable exports into one calm business management software platform—starting free at ₹0.
+              Tambe OS—also known as TambeOS—is a universal business operating system designed to simplify workflows, enhance productivity, and bring CRM, project tracking, GST-ready invoicing, inventory, appointments, and portable exports together in one platform.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -119,8 +119,8 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
             <div className="h-full min-h-[320px] lg:min-h-[440px] rounded-2xl overflow-hidden glass-elevated">
               <ImageWithFallback
                 src="/src/assets/images/hero_tambeos_workspace_1797421948543.jpg"
-                alt="Sunlit TambeOS (Tambe OS) operations workspace with clean desk hardware and frosted architectural partitions"
-                title="TambeOS Universal Business Workspace"
+                alt="Sunlit Tambe OS (TambeOS) universal business operating system workspace with clean desk hardware and frosted partitions"
+                title="Tambe OS (TambeOS) Universal Business Workspace"
                 width={1376}
                 height={768}
                 priority
@@ -175,10 +175,10 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
       <section id="capabilities" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-slate-200/80 dark:border-slate-800/80">
         <div className="max-w-2xl mb-10">
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white [text-wrap:balance]">
-            Engineered as one modular business operating system, never scattered spreadsheets
+            Why teams choose Tambe OS software over scattered spreadsheets
           </h2>
           <p className="mt-3 text-slate-600 dark:text-slate-300 text-base leading-relaxed">
-            Activate only the TambeOS business software modules your organization needs today, and connect CRM, billing, inventory, and operations through deterministic rules as you scale.
+            Activate only the Tambe OS (TambeOS) business modules your organization needs today, and connect CRM, billing, inventory, and operations through deterministic rules as you scale.
           </p>
         </div>
 
@@ -192,7 +192,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
                 Business software that speaks your industry language from minute one
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                A salon sees Clients, Bookings, and Stylist Commissions. A clinic sees Patients, Consultations, and Compliance Notes. A digital agency sees Retainers, Milestones, and Invoices—all powered by the unified Tambe OS data model.
+                A salon sees Clients, Bookings, and Stylist Commissions. A clinic sees Patients, Consultations, and Compliance Notes. A digital agency sees Retainers, Milestones, and Invoices—all powered by the unified Tambe OS (TambeOS) data model.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 pt-2">
@@ -206,7 +206,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
                 }}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
               >
-                <span>Browse all 43+ industry blueprints</span>
+                <span>Explore all 43+ Tambe OS industry blueprints</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
@@ -296,10 +296,10 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
-                Modular Suite Included Inside TambeOS
+                Core Business Tools Included Inside Tambe OS (TambeOS)
               </h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                Every core operational tool works seamlessly inside one unified workspace—from TambeOS CRM to invoicing and inventory.
+                Every core operational tool works together inside one workspace—from CRM and projects to invoicing and inventory.
               </p>
             </div>
             <a
@@ -312,7 +312,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
               }}
               className="text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
-              See plan entitlements
+              Compare Tambe OS pricing plans
             </a>
           </div>
 
@@ -336,10 +336,10 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white">
-              Real templates built for everyday operators
+              Industry templates powered by the Tambe OS software platform
             </h2>
             <p className="mt-2 text-slate-600 dark:text-slate-300 text-sm sm:text-base">
-              Preview an interactive Tambe OS industry workspace immediately—no credit card required.
+              Preview an interactive Tambe OS (TambeOS) industry workspace immediately—no credit card required.
             </p>
           </div>
           <a
@@ -352,7 +352,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
             }}
             className="text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
-            View all industries
+            View all Tambe OS industries
           </a>
         </div>
 
@@ -361,7 +361,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
             <div className="aspect-[4/3] w-full overflow-hidden">
               <ImageWithFallback
                 src="/src/assets/images/industry_salon_studio_1797421948979.jpg"
-                alt="Minimalist luxury salon reception running TambeOS bookings, client CRM, and counter billing"
+                alt="Minimalist luxury salon reception powered by Tambe OS (TambeOS) bookings, CRM, and counter billing"
                 title="Salon & Beauty Studio Blueprint"
                 width={1200}
                 height={896}
@@ -395,7 +395,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
             <div className="aspect-[4/3] w-full overflow-hidden">
               <ImageWithFallback
                 src="/src/assets/images/industry_clinic_modern_1797421948458.jpg"
-                alt="Modern healthcare clinic reception organized with Tambe OS consultations and inventory alerts"
+                alt="Modern healthcare clinic reception organized with Tambe OS (TambeOS) consultations and inventory alerts"
                 title="Healthcare & Clinic Blueprint"
                 width={1200}
                 height={896}
