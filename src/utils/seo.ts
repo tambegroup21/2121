@@ -191,7 +191,7 @@ export function buildStructuredDataGraph(meta: RouteSeoMeta): Record<string, unk
     name: 'Tambe OS',
     alternateName: 'TambeOS',
     url: `${SEO_BASE_URL}/`,
-    logo: `${SEO_BASE_URL}/favicon.svg`,
+    logo: `${SEO_BASE_URL}/android-chrome-512x512.png`,
     description:
       'Official creator of Tambe OS (TambeOS), a universal business operating system unifying CRM, projects, GST invoicing, inventory, appointments, and cross-module workflows.',
   };

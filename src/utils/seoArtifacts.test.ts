@@ -50,3 +50,34 @@ test('Netlify security headers and netlify.toml enforce CSP, HSTS, frame protect
     assert.match(doc, /noindex, nofollow/);
   }
 });
+
+test('all official TambeOS favicon assets, site.webmanifest, and index.html icon links are present and valid', () => {
+  const requiredPublicAssets = [
+    'public/favicon.ico',
+    'public/favicon.svg',
+    'public/favicon-16x16.png',
+    'public/favicon-32x32.png',
+    'public/apple-touch-icon.png',
+    'public/android-chrome-192x192.png',
+    'public/android-chrome-512x512.png',
+    'public/site.webmanifest',
+  ];
+  for (const asset of requiredPublicAssets) {
+    const full = path.resolve(rootDir, asset);
+    assert.ok(fs.existsSync(full), `Missing asset: ${asset}`);
+    assert.ok(fs.statSync(full).size > 0, `Empty asset: ${asset}`);
+  }
+
+  const manifest = JSON.parse(fs.readFileSync(path.resolve(rootDir, 'public/site.webmanifest'), 'utf8'));
+  assert.equal(manifest.short_name, 'Tambe OS');
+  assert.equal(manifest.icons.length, 2);
+
+  const indexHtml = fs.readFileSync(path.resolve(rootDir, 'index.html'), 'utf8');
+  assert.match(indexHtml, /<link rel="icon" href="\/favicon\.ico" sizes="any" \/>/);
+  assert.match(indexHtml, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg" \/>/);
+  assert.match(indexHtml, /<link rel="icon" type="image\/png" sizes="32x32" href="\/favicon-32x32\.png" \/>/);
+  assert.match(indexHtml, /<link rel="icon" type="image\/png" sizes="16x16" href="\/favicon-16x16\.png" \/>/);
+  assert.match(indexHtml, /<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png" \/>/);
+  assert.match(indexHtml, /<link rel="manifest" href="\/site\.webmanifest" \/>/);
+  assert.doesNotMatch(indexHtml, /vite\.svg/);
+});
