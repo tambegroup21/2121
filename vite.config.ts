@@ -3,17 +3,18 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {PUBLIC_INDEXABLE_ROUTES, ROUTE_PATHS, injectRouteSeoIntoHtml} from './src/utils/seo';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into dist/ and generates route-specific static HTML shells
+      // for public indexable routes (/industries, /pricing, /lab, /support) so
+      // crawlers receive accurate metadata before client hydration.
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'copy-assets-and-static-route-meta',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
@@ -24,6 +25,23 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+
+          const baseIndexHtmlPath = path.resolve(distDir, 'index.html');
+          if (fs.existsSync(baseIndexHtmlPath)) {
+            const baseHtml = fs.readFileSync(baseIndexHtmlPath, 'utf8');
+            for (const route of PUBLIC_INDEXABLE_ROUTES) {
+              if (route === 'landing') continue;
+              const routeSubdir = ROUTE_PATHS[route].replace(/^\/+/, '');
+              if (!routeSubdir) continue;
+              const targetDir = path.resolve(distDir, routeSubdir);
+              fs.mkdirSync(targetDir, {recursive: true});
+              fs.writeFileSync(
+                path.resolve(targetDir, 'index.html'),
+                injectRouteSeoIntoHtml(baseHtml, route),
+                'utf8',
+              );
+            }
           }
         },
       },

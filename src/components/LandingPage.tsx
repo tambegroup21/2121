@@ -1,5 +1,6 @@
 import { useState, type MouseEvent } from 'react';
-import { ArrowRight, Layers, Lock, Moon, Play, Sun, Workflow } from 'lucide-react';
+import { ArrowRight, Layers, Lock, Play, Workflow } from 'lucide-react';
+import { BUSINESS_MODULES } from '../data/modulesCatalog';
 import type { PublicRoute } from './TopBar';
 
 interface LandingPageProps {
@@ -14,12 +15,16 @@ function ImageWithFallback({
   src,
   alt,
   title,
+  width,
+  height,
   className,
   priority = false,
 }: {
   src: string;
   alt: string;
   title: string;
+  width: number;
+  height: number;
   className?: string;
   priority?: boolean;
 }) {
@@ -40,6 +45,8 @@ function ImageWithFallback({
     <img
       src={src}
       alt={alt}
+      width={width}
+      height={height}
       referrerPolicy="no-referrer"
       decoding="async"
       loading={priority ? 'eager' : 'lazy'}
@@ -50,7 +57,7 @@ function ImageWithFallback({
   );
 }
 
-export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMode, onToggleDarkMode }: LandingPageProps) {
+export function LandingPage({ onNavigate, onLaunchPreview, announcement }: LandingPageProps) {
   return (
     <main className="overflow-x-hidden">
       {announcement && (
@@ -64,13 +71,13 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
             <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 tracking-wide">
-              India-First Global Platform · Built for Real Operations
+              TambeOS (Tambe OS) · India-First Universal Business Software
             </p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.08] text-slate-950 dark:text-white [text-wrap:balance]">
-              One Platform. Every Business. Infinite Possibilities.
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight leading-[1.08] text-slate-950 dark:text-white [text-wrap:balance]">
+              TambeOS: Universal Business Operating System
             </h1>
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-              TambeOS unifies CRM, projects, GST-ready invoicing, inventory, appointments, team workflows, and portable data exports into one calm, adaptive business operating system—starting at ₹0.
+              Tambe OS (TambeOS) unifies CRM, project tracking, GST-ready invoicing, inventory control, client bookings, team management, and portable exports into one calm business management software platform—starting free at ₹0.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -104,7 +111,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
               <span aria-hidden="true">·</span>
               <span>30-day trial with zero auto-charge</span>
               <span aria-hidden="true">·</span>
-              <span>40+ industry blueprints</span>
+              <span>43+ industry blueprints</span>
             </div>
           </div>
 
@@ -112,8 +119,10 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
             <div className="h-full min-h-[320px] lg:min-h-[440px] rounded-2xl overflow-hidden glass-elevated">
               <ImageWithFallback
                 src="/src/assets/images/hero_tambeos_workspace_1797421948543.jpg"
-                alt="Sunlit TambeOS Bengaluru operations workspace with clean desk hardware and frosted architectural partitions"
+                alt="Sunlit TambeOS (Tambe OS) operations workspace with clean desk hardware and frosted architectural partitions"
                 title="TambeOS Universal Business Workspace"
+                width={1376}
+                height={768}
                 priority
                 className="w-full h-full object-cover"
               />
@@ -129,7 +138,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
               ₹0 – ₹799/mo
             </p>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-              Accessible for students, shops & teams
+              Accessible for students, shops &amp; teams
             </p>
           </div>
           <div className="glass-surface rounded-xl p-5">
@@ -138,7 +147,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
               43+ Verticals
             </p>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-              Salons, clinics, agencies, retail & factories
+              Salons, clinics, agencies, retail &amp; factories
             </p>
           </div>
           <div className="glass-surface rounded-xl p-5">
@@ -153,7 +162,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
           <div className="glass-surface rounded-xl p-5">
             <p className="text-xs text-slate-500 dark:text-slate-400">Data Portability</p>
             <p className="mt-1 font-display text-2xl font-semibold text-slate-950 dark:text-white tabular-nums">
-              JSON & CSV
+              JSON &amp; CSV
             </p>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
               Export authorized records anytime
@@ -163,13 +172,13 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
       </section>
 
       {/* Capabilities Asymmetric Bento Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-slate-200/80 dark:border-slate-800/80">
+      <section id="capabilities" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-slate-200/80 dark:border-slate-800/80">
         <div className="max-w-2xl mb-10">
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white [text-wrap:balance]">
-            Engineered as one modular system, never scattered spreadsheets
+            Engineered as one modular business operating system, never scattered spreadsheets
           </h2>
           <p className="mt-3 text-slate-600 dark:text-slate-300 text-base leading-relaxed">
-            Activate only the business modules your organization needs today, and connect them through deterministic cross-module rules as you grow.
+            Activate only the TambeOS business software modules your organization needs today, and connect CRM, billing, inventory, and operations through deterministic rules as you scale.
           </p>
         </div>
 
@@ -177,13 +186,13 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
           <div className="lg:col-span-2 glass-surface rounded-2xl p-7 flex flex-col justify-between space-y-6">
             <div className="space-y-3">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                01. Adaptive Workspace & Industry Switchboard
+                01. Adaptive Workspace &amp; Industry Switchboard
               </p>
               <h3 className="font-display text-xl font-semibold text-slate-950 dark:text-white">
-                Software that speaks your business language from minute one
+                Business software that speaks your industry language from minute one
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                A salon sees Clients, Bookings, and Stylist Commissions. A clinic sees Patients, Consultations, and Compliance Notes. A digital agency sees Retainers, Milestones, and Invoices—all backed by one unified relational data model.
+                A salon sees Clients, Bookings, and Stylist Commissions. A clinic sees Patients, Consultations, and Compliance Notes. A digital agency sees Retainers, Milestones, and Invoices—all powered by the unified Tambe OS data model.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 pt-2">
@@ -215,8 +224,20 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
                 Keep your free personal tasks and notes intact while creating an isolated business organization with team roles, GST billing, and inventory.
               </p>
             </div>
-            <div className="pt-2 text-xs text-slate-500 dark:text-slate-400">
-              Non-destructive workspace isolation
+            <div className="pt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Non-destructive workspace isolation</span>
+              <a
+                href="/pricing"
+                onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                    e.preventDefault();
+                    onNavigate('pricing');
+                  }
+                }}
+                className="font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+              >
+                Compare plans
+              </a>
             </div>
           </div>
 
@@ -226,15 +247,30 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
               <h3 className="font-display text-lg font-semibold">03. Cross-Module Automation</h3>
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Connect Appointments to Finance, Inventory thresholds to Tasks, and Tickets to Engineering queues without external glue code.
+              Connect Appointments to Finance, Inventory thresholds to Tasks, and Support Tickets to Delivery queues without external glue code.
             </p>
+            <div className="pt-1">
+              <a
+                href="/lab"
+                onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                    e.preventDefault();
+                    onNavigate('lab');
+                  }
+                }}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+              >
+                <span>Explore architecture in Innovation Lab</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
           <div className="lg:col-span-2 glass-surface rounded-2xl p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2 text-slate-900 dark:text-white">
                 <Lock className="w-5 h-5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
-                <h3 className="font-display text-lg font-semibold">04. Verified Tenant Isolation & Audit Trail</h3>
+                <h3 className="font-display text-lg font-semibold">04. Verified Tenant Isolation &amp; Audit Trail</h3>
               </div>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Every customer, invoice, and document is scoped to its organization ID and enforced by server-side database security rules plus append-only operational audit logs.
@@ -254,6 +290,45 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
             </a>
           </div>
         </div>
+
+        {/* Verified Core Business Modules Overview */}
+        <div id="modules" className="mt-10 glass-surface rounded-2xl p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+                Modular Suite Included Inside TambeOS
+              </h3>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                Every core operational tool works seamlessly inside one unified workspace—from TambeOS CRM to invoicing and inventory.
+              </p>
+            </div>
+            <a
+              href="/pricing"
+              onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                  e.preventDefault();
+                  onNavigate('pricing');
+                }
+              }}
+              className="text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              See plan entitlements
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {BUSINESS_MODULES.slice(0, 8).map((mod) => (
+              <div
+                key={mod.id}
+                className="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-white/55 dark:bg-slate-950/35 space-y-1"
+              >
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{mod.category}</p>
+                <h4 className="font-display text-sm font-semibold text-slate-950 dark:text-white">{mod.name}</h4>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{mod.summary}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Industry Proof Showcase */}
@@ -264,7 +339,7 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
               Real templates built for everyday operators
             </h2>
             <p className="mt-2 text-slate-600 dark:text-slate-300 text-sm sm:text-base">
-              Preview an interactive industry workspace immediately—no credit card required.
+              Preview an interactive Tambe OS industry workspace immediately—no credit card required.
             </p>
           </div>
           <a
@@ -286,18 +361,20 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
             <div className="aspect-[4/3] w-full overflow-hidden">
               <ImageWithFallback
                 src="/src/assets/images/industry_salon_studio_1797421948979.jpg"
-                alt="Minimalist luxury salon reception with travertine stone counter and arched mirrors"
+                alt="Minimalist luxury salon reception running TambeOS bookings, client CRM, and counter billing"
                 title="Salon & Beauty Studio Blueprint"
+                width={1200}
+                height={896}
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
               <div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Salon & Beauty · Bookings + Inventory + GST Billing
+                  Salon &amp; Beauty · Bookings + Inventory + GST Billing
                 </p>
                 <h3 className="mt-1 font-display text-xl font-semibold text-slate-950 dark:text-white">
-                  Salon, Spa & Wellness Studios
+                  Salon, Spa &amp; Wellness Studios
                 </h3>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   Track chair appointments, repeat client preferences, retail serum stock levels, and instant counter invoices in ₹ INR.
@@ -318,18 +395,20 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
             <div className="aspect-[4/3] w-full overflow-hidden">
               <ImageWithFallback
                 src="/src/assets/images/industry_clinic_modern_1797421948458.jpg"
-                alt="Modern healthcare clinic reception with frosted glass walls and pale oak millwork"
+                alt="Modern healthcare clinic reception organized with Tambe OS consultations and inventory alerts"
                 title="Healthcare & Clinic Blueprint"
+                width={1200}
+                height={896}
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
               <div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Healthcare & Clinics · Consultations + Compliance Guidance
+                  Healthcare &amp; Clinics · Consultations + Compliance Guidance
                 </p>
                 <h3 className="mt-1 font-display text-xl font-semibold text-slate-950 dark:text-white">
-                  Clinics, Dental & Outpatient Practices
+                  Clinics, Dental &amp; Outpatient Practices
                 </h3>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   Organize patient consultations, treatment quotations, consumable stock alerts, and mandatory regulatory privacy checklists.
@@ -347,37 +426,6 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement, darkMod
           </article>
         </div>
       </section>
-
-      {/* Quiet Footer */}
-      <footer className="border-t border-slate-200/80 dark:border-slate-800/80 glass-subtle">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          <div className="space-y-1">
-            <p className="font-display text-lg font-bold text-slate-950 dark:text-white">TambeOS</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              One Platform. Every Business. Infinite Possibilities. · https://tambeos.netlify.app/
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-6 text-sm text-slate-600 dark:text-slate-300">
-            <a href="/pricing" onClick={(e: MouseEvent<HTMLAnchorElement>) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); onNavigate('pricing'); } }} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Pricing</a>
-            <a href="/industries" onClick={(e: MouseEvent<HTMLAnchorElement>) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); onNavigate('industries'); } }} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Industries</a>
-            <a href="/lab" onClick={(e: MouseEvent<HTMLAnchorElement>) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); onNavigate('lab'); } }} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Innovation Lab</a>
-            <a href="/support" onClick={(e: MouseEvent<HTMLAnchorElement>) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); onNavigate('support'); } }} className="hover:text-slate-950 dark:hover:text-white cursor-pointer os-interactive-btn">Support & Legal</a>
-            <a href="/sitemap.xml" className="hover:text-slate-950 dark:hover:text-white">Sitemap</a>
-            <a href="/robots.txt" className="hover:text-slate-950 dark:hover:text-white">Robots</a>
-            {onToggleDarkMode && (
-              <button
-                type="button"
-                onClick={onToggleDarkMode}
-                aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-surface text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer os-interactive-btn"
-              >
-                {darkMode ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
-                <span>{darkMode ? 'Light' : 'Dark'}</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </footer>
     </main>
   );
 }
