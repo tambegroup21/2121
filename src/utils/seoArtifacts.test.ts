@@ -32,10 +32,12 @@ test('sitemap.xml contains valid XML structure and only public canonical indexab
 test('robots.txt allows public routes/assets, disallows private routes, and links sitemap', () => {
   assert.match(robots, /User-agent:\s*\*/);
   assert.match(robots, /Allow:\s*\/assets\//);
+  assert.match(robots, /Allow:\s*\/og\//);
   assert.match(robots, /Disallow:\s*\/app/);
   assert.match(robots, /Disallow:\s*\/auth/);
   assert.match(robots, /Disallow:\s*\/admin/);
   assert.match(robots, /Sitemap:\s*https:\/\/tambeos\.netlify\.app\/sitemap\.xml/);
+  assert.ok(fs.existsSync(path.resolve(rootDir, 'public/og/tambeos-hero.jpg')));
 });
 
 test('Netlify security headers and netlify.toml enforce CSP, HSTS, frame protection, COOP popup allowance, and noindex on private paths', () => {

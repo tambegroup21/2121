@@ -40,6 +40,7 @@ test('indexable routes produce unique canonicals and non-empty 30-160 metadata; 
     assert.ok(meta.canonicalUrl.startsWith(SEO_BASE_URL));
     assert.ok(meta.title.length >= 25 && meta.title.length <= 65, `Title length for ${r}: ${meta.title.length}`);
     assert.ok(meta.description.length >= 100 && meta.description.length <= 165, `Desc length for ${r}: ${meta.description.length}`);
+    assert.ok(meta.keywords.includes('Tambe OS'), `Keywords missing Tambe OS for ${r}`);
     assert.equal(seenTitles.has(meta.title), false);
     assert.equal(seenDescriptions.has(meta.description), false);
     seenTitles.add(meta.title);
@@ -56,16 +57,22 @@ test('indexable routes produce unique canonicals and non-empty 30-160 metadata; 
   assert.match(previewLanding.robots, /noindex, nofollow/);
 });
 
-test('structured data JSON-LD includes Organization, WebSite, SoftwareApplication, and accurate INR pricing', () => {
+test('structured data JSON-LD includes Organization, WebSite, WebApplication named Tambe OS, SoftwareApplication, and accurate INR pricing', () => {
   const pricingMeta = getRouteSeoMeta('pricing');
   const graphDoc = buildStructuredDataGraph(pricingMeta);
   const graph = graphDoc['@graph'] as Array<Record<string, unknown>>;
   const types = graph.map((n) => n['@type']);
   assert.ok(types.includes('Organization'));
   assert.ok(types.includes('WebSite'));
+  assert.ok(types.includes('WebApplication'));
   assert.ok(types.includes('SoftwareApplication'));
   assert.ok(types.includes('BreadcrumbList'));
   assert.ok(types.includes('FAQPage'));
+
+  const webApp = graph.find((n) => n['@type'] === 'WebApplication');
+  assert.ok(webApp);
+  assert.equal(webApp.name, 'Tambe OS');
+  assert.equal(webApp.operatingSystem, 'All');
 
   const sw = graph.find((n) => n['@type'] === 'SoftwareApplication');
   assert.ok(sw);

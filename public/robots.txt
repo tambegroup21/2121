@@ -5,6 +5,7 @@ Allow: /pricing
 Allow: /lab
 Allow: /support
 Allow: /assets/
+Allow: /og/
 Allow: /src/assets/
 Allow: /favicon.svg
 
