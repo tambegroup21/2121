@@ -69,7 +69,8 @@ test('all official TambeOS favicon assets, site.webmanifest, and index.html icon
   }
 
   const manifest = JSON.parse(fs.readFileSync(path.resolve(rootDir, 'public/site.webmanifest'), 'utf8'));
-  assert.equal(manifest.short_name, 'Tambe OS');
+  assert.equal(manifest.short_name, 'TambeOS');
+  assert.doesNotMatch(manifest.name, /netlify/i);
   assert.equal(manifest.icons.length, 2);
 
   const indexHtml = fs.readFileSync(path.resolve(rootDir, 'index.html'), 'utf8');

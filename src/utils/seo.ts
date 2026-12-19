@@ -41,103 +41,103 @@ export interface RouteSeoMeta {
 const ROUTE_SEO_CONFIG: Record<AppRoute, Omit<RouteSeoMeta, 'route' | 'canonicalUrl'>> = {
   landing: {
     path: '/',
-    title: 'Tambe OS (TambeOS) – Universal Business Operating System',
+    title: 'TambeOS (Tambe OS) – Universal Business Operating System',
     description:
-      'Discover Tambe OS (TambeOS), a universal business operating system designed to simplify workflows, enhance productivity, and bring powerful business tools together in one platform.',
+      'Discover TambeOS (Tambe OS), a universal business operating system designed to simplify workflows, enhance productivity, and bring powerful business tools together in one platform.',
     keywords:
-      'Tambe OS, TambeOS, Tambe OS software, Tambe OS business operating system, TambeOS official website, universal business operating system, CRM, invoicing, inventory, project management',
+      'TambeOS, Tambe OS, TambeOS official website, Tambe OS software, universal business operating system, CRM, invoicing, inventory, project management',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     indexable: true,
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'Tambe OS (TambeOS) universal business operating system workspace',
+    ogImageAlt: 'TambeOS (Tambe OS) universal business operating system workspace',
     breadcrumbName: 'Platform',
   },
   industries: {
     path: '/industries',
-    title: '43+ Industry Blueprints | Tambe OS (TambeOS)',
+    title: '43+ Industry Blueprints | TambeOS (Tambe OS)',
     description:
-      'Explore Tambe OS (TambeOS) business software tailored for salons, clinics, agencies, retail stores, and factories with cross-module workflows.',
+      'Explore TambeOS (Tambe OS) business software tailored for salons, clinics, agencies, retail stores, and factories with cross-module workflows.',
     keywords:
-      'Tambe OS, TambeOS, Tambe OS software, business operating system templates, salon software, clinic management, agency CRM, retail POS',
+      'TambeOS, Tambe OS, Tambe OS software, business operating system templates, salon software, clinic management, agency CRM, retail POS',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     indexable: true,
     ogImage: SALON_OG_IMAGE,
-    ogImageAlt: 'Tambe OS (TambeOS) industry workspace templates for salons, clinics, and service operators',
+    ogImageAlt: 'TambeOS (Tambe OS) industry workspace templates for salons, clinics, and service operators',
     breadcrumbName: 'Industries',
   },
   pricing: {
     path: '/pricing',
-    title: 'Plans & Pricing (₹0–₹2,499) | Tambe OS (TambeOS)',
+    title: 'Plans & Pricing (₹0–₹2,499) | TambeOS (Tambe OS)',
     description:
-      'Compare Tambe OS (TambeOS) Free, Basic, Starter, Professional, and Enterprise plans with multi-currency billing and a 30-day free trial.',
+      'Compare TambeOS (Tambe OS) Free, Basic, Starter, Professional, and Enterprise plans with multi-currency billing and a 30-day free trial.',
     keywords:
-      'Tambe OS pricing, TambeOS plans, Tambe OS software, free CRM India, GST invoicing pricing, multi-currency SaaS',
+      'TambeOS pricing, Tambe OS plans, Tambe OS software, free CRM India, GST invoicing pricing, multi-currency SaaS',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     indexable: true,
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'Tambe OS (TambeOS) transparent subscription plans from ₹0 Forever to Enterprise',
+    ogImageAlt: 'TambeOS (Tambe OS) transparent subscription plans from ₹0 Forever to Enterprise',
     breadcrumbName: 'Pricing',
   },
   lab: {
     path: '/lab',
-    title: 'Innovation Lab & Architecture | Tambe OS (TambeOS)',
+    title: 'Innovation Lab & Architecture | TambeOS (Tambe OS)',
     description:
-      'Inspect the Tambe OS (TambeOS) Relationship Graph, Dashboard Builder, JSON/CSV Data Portability layer, and tenant isolation architecture.',
+      'Inspect the TambeOS (Tambe OS) Relationship Graph, Dashboard Builder, JSON/CSV Data Portability layer, and tenant isolation architecture.',
     keywords:
-      'Tambe OS Innovation Lab, TambeOS architecture, Tambe OS business operating system, data portability, relationship graph, dashboard builder',
+      'TambeOS Innovation Lab, Tambe OS architecture, Tambe OS business operating system, data portability, relationship graph, dashboard builder',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     indexable: true,
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'Tambe OS (TambeOS) Innovation Lab system topology and dashboard composition preview',
+    ogImageAlt: 'TambeOS (Tambe OS) Innovation Lab system topology and dashboard composition preview',
     breadcrumbName: 'Innovation Lab',
   },
   support: {
     path: '/support',
-    title: 'Security, Continuity & Docs | Tambe OS (TambeOS)',
+    title: 'Security, Continuity & Docs | TambeOS (Tambe OS)',
     description:
-      'Review Tambe OS (TambeOS) multi-tenant data isolation, immutable audit logs, JSON/CSV portability exports, and sector privacy guidance.',
+      'Review TambeOS (Tambe OS) multi-tenant data isolation, immutable audit logs, JSON/CSV portability exports, and sector privacy guidance.',
     keywords:
-      'Tambe OS security, TambeOS official website documentation, multi-tenant isolation, audit logs, JSON portability export',
+      'TambeOS security, TambeOS official website documentation, Tambe OS support, multi-tenant isolation, audit logs, JSON portability export',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     indexable: true,
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'Tambe OS (TambeOS) tenant isolation and business continuity documentation',
+    ogImageAlt: 'TambeOS (Tambe OS) tenant isolation and business continuity documentation',
     breadcrumbName: 'Support & Security',
   },
   auth: {
     path: '/auth',
-    title: 'Sign In & Workspace Setup | Tambe OS (TambeOS)',
+    title: 'Sign In & Workspace Setup | TambeOS (Tambe OS)',
     description:
-      'Sign in with Google or launch an unsaved preview to provision your isolated Tambe OS (TambeOS) personal or business workspace.',
-    keywords: 'Tambe OS login, TambeOS onboarding, create workspace',
+      'Sign in with Google or launch an unsaved preview to provision your isolated TambeOS (Tambe OS) personal or business workspace.',
+    keywords: 'TambeOS login, Tambe OS onboarding, create workspace',
     robots: 'noindex, nofollow, noarchive',
     indexable: false,
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'Tambe OS (TambeOS) account sign-in and workspace setup',
+    ogImageAlt: 'TambeOS (Tambe OS) account sign-in and workspace setup',
     breadcrumbName: 'Onboarding',
   },
   workspace: {
     path: '/app',
-    title: 'Workspace Console | Tambe OS (TambeOS)',
+    title: 'Workspace Console | TambeOS (Tambe OS)',
     description:
-      'Tambe OS (TambeOS) multi-tenant operational console for CRM, projects, GST invoicing, inventory, appointments, and workflows.',
-    keywords: 'Tambe OS workspace, TambeOS dashboard, business operating system console',
+      'TambeOS (Tambe OS) multi-tenant operational console for CRM, projects, GST invoicing, inventory, appointments, and workflows.',
+    keywords: 'TambeOS workspace, Tambe OS dashboard, business operating system console',
     robots: 'noindex, nofollow, noarchive',
     indexable: false,
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'Tambe OS (TambeOS) interactive workspace console',
+    ogImageAlt: 'TambeOS (Tambe OS) interactive workspace console',
     breadcrumbName: 'Workspace',
   },
   'not-found': {
     path: '/404',
-    title: 'Page Not Found (404) | Tambe OS (TambeOS)',
+    title: 'Page Not Found (404) | TambeOS (Tambe OS)',
     description:
-      'The requested Tambe OS (TambeOS) page could not be found. Return to the main platform, industry blueprints, or pricing overview.',
-    keywords: 'Tambe OS 404, TambeOS page not found',
+      'The requested TambeOS (Tambe OS) page could not be found. Return to the main platform, industry blueprints, or pricing overview.',
+    keywords: 'TambeOS 404, Tambe OS page not found',
     robots: 'noindex, nofollow, noarchive',
     indexable: false,
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'Tambe OS (TambeOS) page not found notice',
+    ogImageAlt: 'TambeOS (Tambe OS) page not found notice',
     breadcrumbName: 'Not Found',
   },
 };
@@ -185,32 +185,32 @@ export function getRouteSeoMeta(route: AppRoute, options?: { isPreviewQuery?: bo
 }
 
 export function buildStructuredDataGraph(meta: RouteSeoMeta): Record<string, unknown> {
-  const organizationNode = {
-    '@type': 'Organization',
-    '@id': `${SEO_BASE_URL}/#organization`,
-    name: 'Tambe OS',
-    alternateName: 'TambeOS',
-    url: `${SEO_BASE_URL}/`,
-    logo: `${SEO_BASE_URL}/android-chrome-512x512.png`,
-    description:
-      'Official creator of Tambe OS (TambeOS), a universal business operating system unifying CRM, projects, GST invoicing, inventory, appointments, and cross-module workflows.',
-  };
-
   const websiteNode = {
     '@type': 'WebSite',
     '@id': `${SEO_BASE_URL}/#website`,
-    name: 'Tambe OS',
-    alternateName: 'TambeOS',
+    name: 'TambeOS',
+    alternateName: 'Tambe OS',
     url: `${SEO_BASE_URL}/`,
     inLanguage: 'en',
     publisher: { '@id': `${SEO_BASE_URL}/#organization` },
   };
 
+  const organizationNode = {
+    '@type': 'Organization',
+    '@id': `${SEO_BASE_URL}/#organization`,
+    name: 'TambeOS',
+    alternateName: 'Tambe OS',
+    url: `${SEO_BASE_URL}/`,
+    logo: `${SEO_BASE_URL}/android-chrome-512x512.png`,
+    description:
+      'Official creator of TambeOS (Tambe OS), a universal business operating system unifying CRM, projects, GST invoicing, inventory, appointments, and cross-module workflows.',
+  };
+
   const softwareNode = {
     '@type': 'SoftwareApplication',
     '@id': `${SEO_BASE_URL}/#software`,
-    name: 'Tambe OS',
-    alternateName: 'TambeOS',
+    name: 'TambeOS',
+    alternateName: 'Tambe OS',
     url: `${SEO_BASE_URL}/`,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'All',
@@ -218,7 +218,7 @@ export function buildStructuredDataGraph(meta: RouteSeoMeta): Record<string, unk
     screenshot: DEFAULT_OG_IMAGE,
     publisher: { '@id': `${SEO_BASE_URL}/#organization` },
     description:
-      'Tambe OS (TambeOS) is a universal business operating system designed to simplify workflows, enhance productivity, and bring CRM, project tracking, GST invoicing, inventory, appointments, and portable exports together in one platform.',
+      'TambeOS (Tambe OS) is a universal business operating system designed to simplify workflows, enhance productivity, and bring CRM, project tracking, GST invoicing, inventory, appointments, and portable exports together in one platform.',
     offers: SUBSCRIPTION_PLANS.map((plan) => ({
       '@type': 'Offer',
       name: `${plan.name} Plan`,
@@ -248,8 +248,8 @@ export function buildStructuredDataGraph(meta: RouteSeoMeta): Record<string, unk
   }
 
   const graph: Array<Record<string, unknown>> = [
-    organizationNode,
     websiteNode,
+    organizationNode,
     softwareNode,
     {
       '@type': meta.route === 'industries' ? 'CollectionPage' : 'WebPage',
@@ -384,7 +384,7 @@ export function injectRouteSeoIntoHtml(baseHtml: string, route: AppRoute): strin
       <main style="max-width:720px;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6">
         <h1>${escapeHtmlText(meta.title)}</h1>
         <p>${escapeHtmlText(meta.description)}</p>
-        <p>Tambe OS (TambeOS) is a universal business operating system unifying CRM, projects, GST invoicing, inventory, appointments, HR, and cross-module workflows across 43+ industry blueprints—with multi-tenant isolation and JSON/CSV portability exports.</p>
+        <p>TambeOS (Tambe OS) is a universal business operating system unifying CRM, projects, GST invoicing, inventory, appointments, HR, and cross-module workflows across 43+ industry blueprints—with multi-tenant isolation and JSON/CSV portability exports.</p>
         <nav aria-label="Primary links">
           <a href="/">Platform</a> ·
           <a href="/industries">43+ Industry Blueprints</a> ·
@@ -435,8 +435,11 @@ export function applyRouteSeo(route: AppRoute, options?: { isPreviewQuery?: bool
     upsertLinkTag('canonical', meta.canonicalUrl);
   }
 
+  upsertMetaTag('name', 'application-name', 'TambeOS');
+  upsertMetaTag('name', 'apple-mobile-web-app-title', 'TambeOS');
+
   upsertMetaTag('property', 'og:type', 'website');
-  upsertMetaTag('property', 'og:site_name', 'Tambe OS');
+  upsertMetaTag('property', 'og:site_name', 'TambeOS');
   upsertMetaTag('property', 'og:url', meta.canonicalUrl);
   upsertMetaTag('property', 'og:title', meta.title);
   upsertMetaTag('property', 'og:description', meta.description);

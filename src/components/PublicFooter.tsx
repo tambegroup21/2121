@@ -21,10 +21,10 @@ export function PublicFooter({ onNavigate, darkMode, onToggleDarkMode }: PublicF
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
         <div className="space-y-1.5">
           <p className="font-display text-lg font-bold text-slate-950 dark:text-white">
-            Tambe OS <span className="font-normal text-sm text-slate-500 dark:text-slate-400">(TambeOS)</span>
+            TambeOS <span className="font-normal text-sm text-slate-500 dark:text-slate-400">(Tambe OS)</span>
           </p>
           <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md">
-            Official website of Tambe OS (TambeOS) — a universal business operating system simplifying workflows, CRM, projects, GST invoicing, inventory, and team tools · https://tambeos.netlify.app/
+            Official website of TambeOS (Tambe OS) — a universal business operating system simplifying workflows, CRM, projects, GST invoicing, inventory, and team tools · https://tambeos.netlify.app/
           </p>
         </div>
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-6 text-sm text-slate-600 dark:text-slate-300">

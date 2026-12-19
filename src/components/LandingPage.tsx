@@ -71,13 +71,13 @@ export function LandingPage({ onNavigate, onLaunchPreview, announcement }: Landi
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
             <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 tracking-wide">
-              Official Website · Tambe OS Software (TambeOS)
+              Official Website · TambeOS (Tambe OS)
             </p>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight leading-[1.08] text-slate-950 dark:text-white [text-wrap:balance]">
-              Tambe OS (TambeOS) — Universal Business Operating System
+              TambeOS (Tambe OS) — Universal Business Operating System
             </h1>
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-              Tambe OS—also known as TambeOS—is a universal business operating system designed to simplify workflows, enhance productivity, and bring CRM, project tracking, GST-ready invoicing, inventory, appointments, and portable exports together in one platform.
+              TambeOS—also known as Tambe OS—is a universal business operating system designed to simplify workflows, enhance productivity, and bring CRM, project tracking, GST-ready invoicing, inventory, appointments, and portable exports together in one platform.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
